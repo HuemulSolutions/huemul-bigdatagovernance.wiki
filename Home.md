@@ -9,5 +9,7 @@ La librería está compuesta por múltiples clases, la utilización y ejemplos e
 
 [huemul_Table](https://github.com/HuemulSolutions/huemul-bigdatagovernance/wiki/huemul_Table): permite definir una estructura de tabla en BigData. La definición se hace en forma similar a la definición de una clase, y conceptualmente tiene los mismos principios que una tabla tradicional, pero con las ventajas de definir el almacenamiento en HDFS, y la conexión con Hive
 
+[huemul_Columns](https://github.com/HuemulSolutions/huemul-bigdatagovernance/wiki/huemul_Columns): permite definir columnas dentro de una tabla en BigData.
+
 [huemul_DataFrame](https://github.com/HuemulSolutions/huemul-bigdatagovernance/wiki/huemul_DataFrame): es una extensión de los DataFrame de Spark. Esta clase expone atributos y métodos relacionados a la implementación de DataQuality.
 
