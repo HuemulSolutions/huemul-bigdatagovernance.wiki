@@ -14,11 +14,15 @@ class tbl_NombreTabla(huemulBigDataGov: huemul_BigDataGovernance, Control: huemu
 
   /**********   S E T E O   I N F O R M A T I V O   ****************************************/
 
-  /**********   D A T A   Q U A L I T Y   ****************************************/
+  /**********   D A T A   Q U A L I T Y   T A B L E   ****************************************/
 
   /**********   S E G U R I D A D   ****************************************/
 
   /**********   C O L U M N A S   ****************************************/
+
+  /**********   F O R E I N G   K E Y  ****************************************/
+
+  /**********   D A T A   Q U A L I T Y   C O L U M N A S  ****************************************/
 
   
   this.ApplyTableDefinition()
@@ -130,8 +134,46 @@ class tbl_NombreTabla(huemulBigDataGov: huemul_BigDataGovernance, Control: huemu
 ...
 ```
 
+## Métodos para DataQuality de Columnas
+Estos métodos permiten agregar validaciones de datos más complejas.
 
+## Métodos para validación de integridad referencial
+Estos métodos permiten agregar DataQuality de integridad referencial entre tablas.
 
+* **huemul_Table_Relationship(Class_TableName: Object, allowNull: Boolean)**: Permite establecer una relación de integridad referencial entre tablas. El parámetro Class_TableName recibe la tabla que tiene los datos maestros, y el parámetro allowNull establece la posibilidad de nulos (relación 0 a muchos).
+* **huemul_Table_RelationshipColumns (pk: huemul_Columns, fk: huemul_Columns)**: Permite especificar las columnas que conforman la relación entre las tablas. El parámetro "pk" es la columna de la tabla externa, y el parámetro "fk" recibe la columna de la tabla que se está definiendo.
+
+### Ejemplo de implementación de Integridad Referencia.
+```scala
+class tbl_sbif_eerr_mes(huemulBigDataGov: huemul_BigDataGovernance, Control: huemul_Control) extends huemul_Table(huemulBigDataGov, Control) with Serializable {
+  /**********   C O N F I G U R A C I O N   D E   L A   T A B L A   ****************************************/
+  //Tipo de tabla, Master y Reference son catalogos sin particiones de periodo
+  this.setTableType(huemulType_Tables.Transaction)
+ 
+  ...
+
+  /**********   C O L U M N A S   ****************************************/
+
+    //Columna de periodo
+  val periodo_mes = new huemul_Columns (StringType, true,"periodo de los datos")
+  periodo_mes.setIsPK(true)
+    
+  val ins_id = new huemul_Columns (StringType, true, "Código institución.") 
+  ins_id.setIsPK(true)
+  ins_id.setARCO_Data(false)  
+  ins_id.setSecurityLevel(huemulType_SecurityLevel.Public)  
+  ins_id.setDQ_MinLen(3) 
+  ins_id.setDQ_MaxLen(3)
+
+  ...
+
+  //ESTABLECE INSTANCIA DE LA TABLA QUE CONTIENE LA PK
+  val itbl_comun_institucion = new tbl_comun_institucion(huemulBigDataGov,Control)
+  //huemul_Table_Relationship: CREA RELACIÓN ENTRE TABLAS, NO PERMITE VALORES EN NULOS
+  val fk_tbl_comun_institucion = new huemul_Table_Relationship(itbl_comun_institucion, false)
+  //AGREGA RELACION DE COLUMNAS ENTRE TABLAS
+  fk_tbl_comun_institucion.AddRelationship(itbl_comun_institucion.ins_id, ins_id)
+```
 
 ## Métodos para ejecutar la carga de datos
 Estos métodos se establecen al instanciar la clase de la tabla, es decir, en el momento en que se requiera ejecutar una carga de datos.
