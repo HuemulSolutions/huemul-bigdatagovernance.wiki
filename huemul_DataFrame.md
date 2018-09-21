@@ -13,6 +13,12 @@ val MyDataFrame = new huemul_DataFrame(huemulBigDataGov, Control)
 * **setDataFrame(DF: DataFrame, Alias: String, SaveInTemp: Boolean = true)**: Permite asignar el DataFrame "DF" de Spark a huemul_DataFrame, y adicionalmente crea una vista temporal con el nombre "Alias" para ser accedido desde Spark-SQL. El parámetro SaveInTemp hace referencia a guardar una copia física del DataFrame en la carpeta temporal indicada en GlobalSettings.
 
 * **DF_from_SQL(Alias: String, sql: String, SaveInTemp: Boolean = true)**: Permite ejecutar una sentencia SQL desde el parámetro "sql", y el DataFrame resultante es creado como vista temporal con el alias "Alias" para ser accedido desde Spark-SQL, el DataFrame resultante puede ser accedido usando el método DataFrame indicado al principio de esta documentación. El parámetro SaveInTemp hace referencia a guardar una copia física del DataFrame en la carpeta temporal indicada en GlobalSettings.
+```scala
+import com.huemulsolutions.bigdata.common._
+
+val MyDataFrame = new huemul_DataFrame(huemulBigDataGov, Control)
+MyDataFrame.DF_from_SQL("YourAlias","select * from yourTable")
+```
 
 * **DF_from_RAW(rowRDD: RDD[Row], Alias: String)**: Permite crear un DataFrame a partir de un objeto RDD[row], y el DataFrame resultante es creado como vista temporal con el alias "Alias" para ser accedido desde Spark-SQL, el DataFrame resultante puede ser accedido usando el método DataFrame indicado al principio de esta documentación.
 
@@ -25,6 +31,15 @@ val MyDataFrame = new huemul_DataFrame(huemulBigDataGov, Control)
 
 ## Métodos para Aplicar DataQuality.
 * **DQ_NumRowsInterval(ObjectData: Object, NumMin: Long, NumMax: Long): huemul_DataQualityResult**: Valida que el DataFrame actual tenga el rango de filas indicado en los parámetros "NumMin" y "NumMax", el parámetro ObjectData es el objeto "huemul_Table" (si existe) para asignar el DataQuality a la tabla. Si la cantidad de registros es menor a "NumMin", Error_Code tendrá el valor "2001", si la cantidad de registros es mayor al parámetro "NumMax" Error_Code tendrá el valor "2002"
+```scala
+import com.huemulsolutions.bigdata.common._
+
+val MyDataFrame = new huemul_DataFrame(huemulBigDataGov, Control)
+val DQResult = MyDataFrame.DQ_NumRowsInterval(null,10,200)
+if (DQResult.isError) {
+  println(s"Error ${DQResult.Error_Code} en DataQuality: ${DQResult.Description}")
+}
+```
 
 * **DQ_NumRows(ObjectData: Object, NumRowsExpected: Long): huemul_DataQualityResult**: Valida que el DataFrame actual tenga exactamente la misma cantidad de registros que el parámetro "NumRowsExpected", el parámetro ObjectData es el objeto "huemul_Table" (si existe) para asignar el DataQuality a la tabla. Si la cantidad de registros es menor, Error_Code tendrá el valor "2003", si la cantidad de registros es mayor, Error_Code tendrá el valor "2004"
 
