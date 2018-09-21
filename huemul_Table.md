@@ -135,6 +135,8 @@ class tbl_NombreTabla(huemulBigDataGov: huemul_BigDataGovernance, Control: huemu
 
 ## Métodos para ejecutar la carga de datos
 Estos métodos se establecen al instanciar la clase de la tabla, es decir, en el momento en que se requiera ejecutar una carga de datos.
+* **DF_from_SQL(Alias: String, sql: String, SaveInTemp: Boolean = true): Permite ejecutar una sentencia SQL desde el parámetro "sql", y el DataFrame resultante es creado como vista temporal con el alias "Alias" para ser accedido desde Spark-SQL. Es equivalente a invocar el método DataFramehuemul.DF_from_SQL
+* **DF_from_DF(Alias: String, DF: DataFrame, SaveInTemp: Boolean = true) **: Asigna un DataFrame a partir de un DataFrame existente, y crea una vista temporal con el alias "Alias" para ser accedido desde Spark-SQL
 * **setMappingAuto()**: Mapea en forma automática las columnas que están definidas en la tabla, con las columnas que tiene el DataFrame que será cargado. Asume que el 100% de las columnas serán cargadas.
 * **setAutoCast(value: Boolean)**: Permite hacer cast del DataFrame a los tipos de datos definidos en la tabla. Por default al procesar los datos hace autocast, si se quiere deshabilitar el autocast invocar con valor false.
 * **setApplyDistinct(value: Boolean)**: Permite hacer distinct del dataframe en forma automática para eliminar filas duplicadas. Por default al procesar los datos hace distinct, si se quiere omitir el distinct al cargar los datos se debe invocar setApplyDistinct(false), esto hará que la carga de datos sea más eficiente, sin embargo se corre el riesgo de errores en la carga por datos duplicados.
@@ -144,11 +146,38 @@ Estos métodos se establecen al instanciar la clase de la tabla, es decir, en el
   MyTableInstance.DF_from_SQL("DatosNuevos","select 56 as codigo, 'chile' as chile ")
   MyTableInstance.setMappingAuto()
   if (!MyTableInstance.executeFull("Final"))
-        Control.RaiseError(s"User: Error al intentar masterizar paises(${MyTableInstance.Error_Code}): ${MyTableInstance.Error_Text}")
-      
+        Control.RaiseError(s"User: Error al intentar masterizar paises(${MyTableInstance.Error_Code}): ${MyTableInstance.Error_Text}")   
 ...
 ```
-
+* **executeOnlyInsert(NewAlias: String): Boolean**: Ejecuta la carga de datos en modo solo insert. Para las tablas de tipo "Transaction" no es posible llamar este método. Para las tablas de tipo "Master" y "Reference" inserta los datos nuevos sin hacer modificación alguna sobre los datos existentes. El resultante de la ejecución queda disponible en el atributo "DataFramehuemul", y también se puede acceder a el mediante spark-SQL utilizando el alias del parámetro "NewAlias"
+```scala
+  val MyTableInstance = new tbl_NombreTabla(huemulBigDataGov, Control)
+  MyTableInstance.DF_from_SQL("DatosNuevos","select 56 as codigo, 'chile' as chile ")
+  MyTableInstance.setMappingAuto()
+  if (!MyTableInstance.executeOnlyInsert("Final"))
+        Control.RaiseError(s"User: Error al intentar insertar paises(${MyTableInstance.Error_Code}): ${MyTableInstance.Error_Text}")   
+...
+```
+* **executeOnlyUpdate(NewAlias: String): Boolean**: Ejecuta la carga de datos en modo solo update. Para las tablas de tipo "Transaction" no es posible llamar este método. Para las tablas de tipo "Master" y "Reference" actualiza la información de los datos actuales, sin marcar registros como eliminados ni agregar datos nuevos. El resultante de la ejecución queda disponible en el atributo "DataFramehuemul", y también se puede acceder a el mediante spark-SQL utilizando el alias del parámetro "NewAlias"
+```scala
+  val MyTableInstance = new tbl_NombreTabla(huemulBigDataGov, Control)
+  MyTableInstance.DF_from_SQL("DatosNuevos","select 56 as codigo, 'chile' as chile ")
+  MyTableInstance.setMappingAuto()
+  if (!MyTableInstance.executeOnlyUpdate("Final"))
+        Control.RaiseError(s"User: Error al intentar actualizar paises(${MyTableInstance.Error_Code}): ${MyTableInstance.Error_Text}")   
+...
+```
+* **executeSelectiveUpdate(NewAlias: String, PartitionValueForSelectiveUpdate: String): Boolean**: Hay veces en que solo queremos actualizar algunos campos y algunos registros en particular, por ejemplo actualizaciones poco frecuentes, o incluso correcciones puntuales de datos. Supongamos que tenemos una tabla de paises con código y nombre, pero además tenemos atributos adicionales que son actualizados por otros procesos (por ejemplo la población). La población estará en un fichero independiente, donde no estará el 100% de los paises todas la veces, sino que en cada carga se pueden cargar 1 o 2 paises, y se puede actualizar en cualquier momento. El comportamiento de la actualización es similar para las tablas "Master", "Reference" y "Transaction". Para el caso de las tablas de tipo "Transaction", se debe especificar la partición en particular que se desea actualizar. 
+```scala
+  val MyTableInstance = new tbl_NombreTabla(huemulBigDataGov, Control)
+  MyTableInstance.DF_from_SQL("DatosNuevos","select 56 as codigo, 17000000 as poblacion ")
+  MyTableInstance.codigo.setMapping("codigo")
+  MyTableInstance.poblacion .setMapping("poblacion ")
+  if (!MyTableInstance.executeSelectiveUpdate("Final"))
+        Control.RaiseError(s"User: Error al intentar actualizar registros de poblacion (${MyTableInstance.Error_Code}): ${MyTableInstance.Error_Text}")   
+...
+```
+* **RaiseError(txt: String, code: Integer)**: Permite lanzar un error con la descripción "txt" y un código de error "code".
 
 ## Atributos y Otros Métodos
 Atributos y métodos disponibles para obtener información de la tabla.
