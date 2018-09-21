@@ -1,0 +1,173 @@
+# huemul_Columns
+**huemul_Columns** permite definir columnas dentro de una tabla en BigData. 
+
+## Inicialización
+La clase se inicializa de la siguiente forma
+```scala
+import com.huemulsolutions.bigdata.common._
+import com.huemulsolutions.bigdata.control._
+import com.huemulsolutions.bigdata.tables._
+
+//El nombre de la tabla es el nombre de la clase
+class tbl_NombreTabla(huemulBigDataGov: huemul_BigDataGovernance, Control: huemul_Control) extends huemul_Table(huemulBigDataGov, Control) with Serializable {
+  ...
+
+  /**********   C O L U M N A S   ****************************************/
+  val codigo = new huemul_Columns (IntegerType, true,"codigo del pais")
+  codigo.setIsPK(true)
+    
+  val nombre = new huemul_Columns (StringType, true, "nombre del pais") 
+  nombre.setARCO_Data(false)  
+  nombre.setSecurityLevel(huemulType_SecurityLevel.Public)
+
+  val poblacion= new huemul_Columns (IntegerType, false,"cantidad de personas en un pais")
+    
+  this.ApplyTableDefinition()
+}
+```
+class huemul_Columns(param_DataType: DataType
+                    , param_Required: Boolean
+                    , param_Description: String
+                    , param_UsedForCheckSum: Boolean = true)
+
+* **param_DataType: DataType**: Tipo de datos de la columna, los permitidos son [estos](https://spark.apache.org/docs/2.2.1/sql-programming-guide.html#reference)
+* **param_Required: Boolean**: Establece la columna como obligatoria, en este caso al ejecutar los métodos de carga de datos serán requisito el mapeo.
+* **param_Description: String**: Descripción de la columna, importante ser explícitos en la definición.
+* **param_UsedForCheckSum: Boolean**: En todas las tablas se crea en forma automática una columna que contiene una clave hash única para versionar la fila. Si se especifica este parámetro con false, la columna no será considerada para calcular el hash de la fila.
+
+## Métodos para la configuración de la columna.
+Estos métodos permiten configurar las columnas, en forma similar a como se haría en una tabla tradicional. Adicionalmente estos parámetros son almacenados en el modelo de Gobierno de Datos en PostgreSQL.
+
+* **setIsPK(value: Boolean)**: Identifica la columna como parte de la clave primaria. Si hay varias columnas que componen la Primary Key, se debe agregar este método a dichas columnas. Al momento de ejecutar la carga de la tabla, se realiza la validación de PK
+```scala
+  val codigo = new huemul_Columns (IntegerType, true,"codigo del pais")
+  codigo.setIsPK(true)
+...
+```
+* **setIsUnique(value: Boolean)**: Identifica la columna como única, es decir, los valores para esta columna en la tabla no se pueden repetir. En el caso de tablas de tipo "Transaction", la validación de Unique se hace a nivel de partición. Al momento de ejecutar la carga de la tabla, se realiza la validación de Unique para cada columna.
+```scala
+  val nombre = new huemul_Columns (StringType, true, "nombre del pais") 
+  nombre.setIsUnique(true)
+...
+```
+* **setNullable(value: Boolean)**: Identifica la columna como posible de contener valores nulos. Por default al momento de crear una columna SetNullable contiene el valor false, es decir, la columna no puede contener nulos, para permitir nulos es setNullable(true). Al momento de ejecutar la carga de la tabla, se realiza la validación de nulos para cada columna.
+```scala
+  val poblacion= new huemul_Columns (IntegerType, true,"cantidad de personas en un pais")
+  poblacion.setNullable(true)
+...
+```
+* **setDefaultValue(value: String)**: Establece el valor por default de la columna, para datos de tipo StringType se debe especifiar "'de esta forma'" (con comilla simple dentro de la comilla doble). Al momento de ejecutar la carga de la tabla, se usa el valor por default en caso que la columna sea opcional, y no se especifique el mapeo.
+```scala
+  val poblacion= new huemul_Columns (IntegerType, true,"cantidad de personas en un pais")
+  poblacion.setDefaultValue("0")
+...
+```
+## Métodos para cambios en tablas maestras (SCD)
+Estos métodos permiten administrar en forma automática los cambios que pueden sufrir los datos de catálogos maestros.
+
+* **setMDM_EnableOldValue(value: Boolean)**: En caso de modificación de datos, se guarda en forma automática el valor anterior de la columna en una nueva columna, llamada [[nombre_columna]]_old.
+```scala
+  val poblacion= new huemul_Columns (IntegerType, true,"cantidad de personas en un pais")
+  poblacion.setMDM_EnableOldValue(true)
+...
+```
+* **setMDM_EnableDTLog(value: Boolean)**: En caso de modificación de datos, se guarda en forma automática la fecha y hora del cambio de datos en una columna nueva, llamada [[nombre_columna]]_fhChange
+```scala
+  val poblacion= new huemul_Columns (IntegerType, true,"cantidad de personas en un pais")
+  poblacion.setMDM_EnableDTLog(true)
+...
+```
+* **setMDM_EnableProcessLog(value: Boolean)**: En caso de modificación de datos, se guarda en forma automática el proceso que realizó el cambio en los datos, se crea una nueva columna llamada [[nombre_columna]]_ProcessLog
+```scala
+  val poblacion= new huemul_Columns (IntegerType, true,"cantidad de personas en un pais")
+  poblacion.setMDM_EnableProcessLog(true)
+...
+```
+
+
+## Métodos de DataQuality.
+Estos métodos permiten aplicar calidad de datos en forma automática sobre cada columna.
+
+* **setDQ_MinLen(value: Integer)**: Establece el largo mínimo que puede tener el contenido de cada fila para la columna.
+```scala
+  val nombre = new huemul_Columns (StringType, true, "nombre del pais")
+  nombre.setDQ_MinLen(2)
+...
+```
+* **DQ_MaxLen(value: Integer)**: Establece el largo máximo que puede tener el contenido de cada fila para la columna.
+```scala
+  val nombre = new huemul_Columns (StringType, true, "nombre del pais")
+  nombre.DQ_MaxLen(50)
+...
+```
+* **setDQ_MinDecimalValue(value: Decimal)**: Establece el valor mínimo de un dato de tipo numérico.
+```scala
+  val codigo = new huemul_Columns (IntegerType, true,"codigo del pais")
+  codigo.setDQ_MinDecimalValue(1)
+...
+```
+* **DQ_MaxDecimalValue(value: Decimal)**: Establece el valor máximo de un dato de tipo numérico.
+```scala
+  val codigo = new huemul_Columns (IntegerType, true,"codigo del pais")
+  codigo.DQ_MaxDecimalValue(200)
+...
+```
+* **setDQ_MinDateTimeValue(value: String)**: Establece el valor mínimo de un dato de tipo fecha/hora.
+```scala
+  val fecha = new huemul_Columns (TimeStampType, true,"Fecha de independencia")
+  fecha.setDQ_MinDateTimeValue("1800-01-01")
+...
+```
+* **DQ_MaxDateTimeValue(value: String)**: Establece el valor máximo de un dato de tipo fecha/hora.
+```scala
+  val fecha = new huemul_Columns (TimeStampType, true,"Fecha de independencia")
+  fecha.DQ_MaxDateTimeValue("2050-01-01")
+...
+```
+
+## Métodos de información adicional.
+Estos métodos permiten agregar información relevante acerca de cada columna.
+
+* **setSecurityLevel(value: huemulType_SecurityLevel)**: Especifica el nivel de seguridad de la columna. Este atributo es relevante para la administración del Gobierno de Datos.
+```scala
+  val poblacion= new huemul_Columns (IntegerType, true,"cantidad de personas en un pais")
+  poblacion.setSecurityLevel(huemulType_SecurityLevel.Public)
+...
+```
+* **setEncryptedType(value: String)**: Especifica si la columna tiene algún tipo de encriptación. 
+```scala
+  val poblacion= new huemul_Columns (IntegerType, true,"cantidad de personas en un pais")
+  poblacion.setEncryptedType("none")
+...
+```
+* **setARCO_Data(value: Boolean)**: Especifica si la columna contiene datos sensibles de clientes, y debe ser considerada para las leyes de protección de datos personales. 
+```scala
+  val poblacion= new huemul_Columns (IntegerType, true,"cantidad de personas en un pais")
+  poblacion.setARCO_Data(false)
+...
+```
+
+## Métodos de ejecución.
+Estos métodos se usan cuando se ejecuta la carga de información.
+
+* **SetMapping(param_name: String, ReplaceValueOnUpdate: Boolean = true, SQLForUpdate: String = null, SQLForInsert: String = null)**: Los nombres de los campos en el DataFrame no siempre coinciden con los nombres de las columnas en la definición de la tabla, este método permite asociar los nombres de las columnas con los campos del DataFrame. 
+
+1. param_name: es el nombre del campo en el DataFrame
+2. ReplaceValueOnUpdate: true indica que el valor de la columna en la tabla será actualizado con el nuevo valor en el DataFrame, mientras que false mantendrá el valor actual en la tabla.
+3. SQLForUpdate: Es una sentencia SQL que será utilizada en la actualización de datos, por ejemplo puedes implementar tu propia lógica de negocio con los datos nuevos y anteriores de la siguiente forma: case when new.poblacion > old.poblacion then 'nueva poblacion es mayor' else 'otro caso' end
+4. SQLForInsert: Es una sentencia SQL que será utilizada para insertar nuevos datos, por ejemplo puedes implementar tu propia lógica de negocio con los datos nuevos de la siguiente forma: case when new.poblacion > 1000000 then 'mayor a 1 millon' else 'otro caso' end
+```scala
+  val MyTableInstance = new tbl_NombreTabla(huemulBigDataGov, Control)
+  MyTableInstance.DF_from_SQL("DatosNuevos","select 56 as codigo, 'chile' as chile ")
+
+  //Realiza mapeo sencillo, sin lógica adicional.
+  MyTableInstance.codigo.SetMapping("codigo")
+
+  //nombre inicial se conserva (nunca se actualizará el nombre)
+  //en caso que nombre venga nulo, lo cambia a "vacio"
+  MyTableInstance.nombre.SetMapping("nombre",false,"","case when new.nombre is null then 'vacio' else nombre end")
+
+  if (!MyTableInstance.executeFull("Final"))
+        Control.RaiseError(s"User: Error al intentar masterizar paises(${MyTableInstance.Error_Code}): ${MyTableInstance.Error_Text}")   
+...
+```
