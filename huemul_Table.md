@@ -135,8 +135,8 @@ class tbl_NombreTabla(huemulBigDataGov: huemul_BigDataGovernance, Control: huemu
 
 ## Métodos para ejecutar la carga de datos
 Estos métodos se establecen al instanciar la clase de la tabla, es decir, en el momento en que se requiera ejecutar una carga de datos.
-* **DF_from_SQL(Alias: String, sql: String, SaveInTemp: Boolean = true): Permite ejecutar una sentencia SQL desde el parámetro "sql", y el DataFrame resultante es creado como vista temporal con el alias "Alias" para ser accedido desde Spark-SQL. Es equivalente a invocar el método DataFramehuemul.DF_from_SQL
-* **DF_from_DF(Alias: String, DF: DataFrame, SaveInTemp: Boolean = true) **: Asigna un DataFrame a partir de un DataFrame existente, y crea una vista temporal con el alias "Alias" para ser accedido desde Spark-SQL
+* **DF_from_SQL(Alias: String, sql: String, SaveInTemp: Boolean = true)**: Permite ejecutar una sentencia SQL desde el parámetro "sql", y el DataFrame resultante es creado como vista temporal con el alias "Alias" para ser accedido desde Spark-SQL. Es equivalente a invocar el método DataFramehuemul.DF_from_SQL
+* **DF_from_DF(Alias: String, DF: DataFrame, SaveInTemp: Boolean = true)**: Asigna un DataFrame a partir de un DataFrame existente, y crea una vista temporal con el alias "Alias" para ser accedido desde Spark-SQL
 * **setMappingAuto()**: Mapea en forma automática las columnas que están definidas en la tabla, con las columnas que tiene el DataFrame que será cargado. Asume que el 100% de las columnas serán cargadas.
 * **setAutoCast(value: Boolean)**: Permite hacer cast del DataFrame a los tipos de datos definidos en la tabla. Por default al procesar los datos hace autocast, si se quiere deshabilitar el autocast invocar con valor false.
 * **setApplyDistinct(value: Boolean)**: Permite hacer distinct del dataframe en forma automática para eliminar filas duplicadas. Por default al procesar los datos hace distinct, si se quiere omitir el distinct al cargar los datos se debe invocar setApplyDistinct(false), esto hará que la carga de datos sea más eficiente, sin embargo se corre el riesgo de errores en la carga por datos duplicados.
