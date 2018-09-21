@@ -3,7 +3,18 @@ Esta clase expone atributos y métodos relacionados a spark, y utilitarios de us
 
 ## Inicialización
 ```scala
-huemul_BigDataGovernance (appName: String, args: Array[String], globalSettings: huemul_GlobalPath)
+import com.huemulsolutions.bigdata.common._
+
+object process_yourapp {
+  def main(args : Array[String]) {
+    val appName = "yourAppName"
+    val huemulBigDataGov = new huemul_BigDataGovernance (appName, args, globalSettings)
+
+    //Application Code
+
+    huemulBigDataGov.close()
+  }
+}
 ```
 * **appName**: Nombre de tu aplicación, esto se usará para inicializar el objeto Spark.
 * **args**: Los argumentos que recibe el método main. Estos parámetros son los que recibe desde spark-submit
