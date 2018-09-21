@@ -10,6 +10,9 @@ object process_yourapp {
     val appName = "yourAppName"
     val huemulBigDataGov = new huemul_BigDataGovernance (appName, args, globalSettings)
 
+    //Lectura de parámetros de negocio
+    var param_year = huemulBigDataGov.arguments.GetValue("year", null, "Debe especificar el parametro year, ej: year=2017").toInt
+    
     //Application Code
 
     huemulBigDataGov.close()
@@ -35,6 +38,7 @@ Desde spark-submit se pueden especificar una serie de parámetros que definen el
 ## Métodos.
 Los siguientes métodos están disponibles en la clase.
 
+* **huemulBigDataGov.arguments.GetValue(Key: String, DefaultValue: String, ErrorMessageIfNotExist: String): String**: Lee un parámetro enviado desde la línea de comando. Key es el nombre del parámetro. DefaultValue indica el valor por default para los parámetros opcionales, si el parámetro es obligatorio DefaultValue debe ser null. ErrorMessageIfNotExist es el mensaje que se mostrará en la consola en caso que el parámetro sea obligatorio.
 * **spark**: expone los métodos de Spark 2.x
 * **DF_ExecuteQuery(Alias: String, SQL: String): DataFrame**: Retorna un DataFrame y lo asocia a un alias, esto a partir del SQL entregado por el usuario. Esto es similar a usar el método val df = spark.sql("query") y luego crear el alias con df.createOrReplaceTempView(alias)
 * **getMonth(Date: Calendar): Int**: Retorna el mes a partir de una fecha
