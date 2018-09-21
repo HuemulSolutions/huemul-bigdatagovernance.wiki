@@ -1,11 +1,11 @@
-huemul_DataFrame es una extensión de los DataFrame de Spark.
-
+**huemul_DataFrame** es una extensión de los DataFrame de Spark.
 Esta clase expone atributos y métodos relacionados a la implementación de DataQuality. 
 
-*Inicialización
+## Inicialización
 La clase se inicializa con la instancia de huemul_BigDataGovernance y Control
-
+```scala
 huemul_DataFrame(huemulBigDataGov: huemul_BigDataGovernance, Control: huemul_Control)
+```
 
 ## Métodos para la asignación/creación de DataFrame.
 * **setDataFrame(DF: DataFrame, Alias: String, SaveInTemp: Boolean = true)**: Permite asignar el DataFrame "DF" de Spark a huemul_DataFrame, y adicionalmente crea una vista temporal con el nombre "Alias" para ser accedido desde Spark-SQL. El parámetro SaveInTemp hace referencia a guardar una copia física del DataFrame en la carpeta temporal indicada en GlobalSettings.
