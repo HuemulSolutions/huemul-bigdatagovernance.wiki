@@ -71,6 +71,7 @@ class tbl_NombreTabla(huemulBigDataGov: huemul_BigDataGovernance, Control: huemu
   this.setFrequency(huemulType_Frequency.MONTHLY)
 ...
 ```
+* **ApplyTableDefinition()**: Aplica todas las definiciones sobre la tabla, y realiza una validación del seteo. Este método debe ser invocado al final de la definición de la clase.
 
 ## Métodos para información relevante.
 Estos métodos permiten agregar información de documentación de la tabla. Cuando se crea la instancia de la clase se almacena esta información en forma automática en el modelo de Gobierno de Datos en PostgreSQL, y puede ser consultado por cualquier persona con acceso al diccionario de datos.
@@ -93,6 +94,21 @@ class tbl_NombreTabla(huemulBigDataGov: huemul_BigDataGovernance, Control: huemu
 ...
 ```
 ## Métodos para implementar DataQuality de insersión de registros
+* **setDQ_MaxNewRecords_Num(value: Long)**: Limita la cantidad de registros nuevos que pueden ser insertados en la tabla. Esta validación es relevante para evitar insertar en forma masiva sobre tablas maestras que, en teoría, no deben crecer.
+```scala
+class tbl_NombreTabla(huemulBigDataGov: huemul_BigDataGovernance, Control: huemul_Control) extends huemul_Table(huemulBigDataGov, Control) with Serializable {
+  //Máximo se pueden insertar 100 registros cada vez que se ejecuta el proceso
+  this.setDQ_MaxNewRecords_Num(100)
+...
+```
+* **setDQ_MaxNewRecords_Perc(value: Decimal)**: Limita el porcentaje de registros nuevos que pueden ser insertados en la tabla. Esta validación es relevante para evitar insertar en forma masiva sobre tablas maestras que, en teoría, no deben crecer.
+```scala
+class tbl_NombreTabla(huemulBigDataGov: huemul_BigDataGovernance, Control: huemul_Control) extends huemul_Table(huemulBigDataGov, Control) with Serializable {
+  //Máximo se pueden insertar 15% registros cada vez que se ejecuta el proceso
+  this.setDQ_MaxNewRecords_Perc(0.15)
+...
+```
+
 
 ## Métodos para implementar seguridad en la ejecución de la tabla
 * **WhoCanRun_executeFull_addAccess(ClassName: String, PackageName: String)**: Establece autorización de ejecutar una carga full de datos en la tabla (método ExecuteFull). La omisión de este método indica que la carga de datos full sobre la tabla es pública.
@@ -118,8 +134,30 @@ class tbl_NombreTabla(huemulBigDataGov: huemul_BigDataGovernance, Control: huemu
 
 
 ## Métodos para ejecutar la carga de datos
+Estos métodos se establecen al instanciar la clase de la tabla, es decir, en el momento en que se requiera ejecutar una carga de datos.
+* **setMappingAuto()**: Mapea en forma automática las columnas que están definidas en la tabla, con las columnas que tiene el DataFrame que será cargado. Asume que el 100% de las columnas serán cargadas.
+* **setAutoCast(value: Boolean)**: Permite hacer cast del DataFrame a los tipos de datos definidos en la tabla. Por default al procesar los datos hace autocast, si se quiere deshabilitar el autocast invocar con valor false.
+* **setApplyDistinct(value: Boolean)**: Permite hacer distinct del dataframe en forma automática para eliminar filas duplicadas. Por default al procesar los datos hace distinct, si se quiere omitir el distinct al cargar los datos se debe invocar setApplyDistinct(false), esto hará que la carga de datos sea más eficiente, sin embargo se corre el riesgo de errores en la carga por datos duplicados.
+* **executeFull(NewAlias: String): Boolean**: Ejecuta la carga de datos completa. Para las tablas de tipo "Transaction" borra el contenido anterior de la partición, y vuelve a cargar los datos del nuevo DataFrame. Para las tablas de tipo "Master" y "Reference" inserta los datos nuevos, actualiza los datos que ya existían y marca como eliminados los datos que antes existían y ahora no están en el DataFrame. El resultante de la ejecución queda disponible en el atributo "DataFramehuemul", y también se puede acceder a el mediante spark-SQL utilizando el alias del parámetro "NewAlias"
+```scala
+  val MyTableInstance = new tbl_NombreTabla(huemulBigDataGov, Control)
+  MyTableInstance.DF_from_SQL("DatosNuevos","select 56 as codigo, 'chile' as chile ")
+  MyTableInstance.setMappingAuto()
+  if (!MyTableInstance.executeFull("Final"))
+        Control.RaiseError(s"User: Error al intentar masterizar paises(${MyTableInstance.Error_Code}): ${MyTableInstance.Error_Text}")
+      
+...
+```
 
-## Atributos
-Atributos disponibles para obtener información de la tabla.
+
+## Atributos y Otros Métodos
+Atributos y métodos disponibles para obtener información de la tabla.
 
 * **TableName**: Obtiene el nombre de la tabla
+* **GetTable(): String** Obtiene el nombre de la tabla con la base de datos incluida (DataBase.TableName), para ser usada en consultas de Spark-SQL.
+* **GetCurrentDataBase(): String**: Retorna el nombre de la base de datos en Hive, en función del "environment" donde está ejecutando la aplicación.
+* **DataFramehuemul: huemul_DataFrame**: Si se accede antes de ejecutar la carga de datos, obtendrá acceso a los datos que serán procesados (DataFrame). Si se accede posterior a la ejecución de los datos (después de invocar al método executeFull, executeOnlyInsert o executeOnlyUpdate), entonces obtiene acceso al resultado del procesamiento.
+* **Error_isError: Boolean**: Indica si tuvo algún error en el procesamiento de los datos
+* **Error_Text: String**: Si tuvo algún error, obtiene el mensaje de error.
+* **Error_Code: Integer**: Si tuvo algún error, retorna el código del error.
+
