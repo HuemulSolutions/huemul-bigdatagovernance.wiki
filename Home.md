@@ -1,7 +1,10 @@
-**Welcome to the Bigdata-Governance wiki!**
-
-En esta wiki estará disponible la documentación de las clases que componen la librería DataGovernance de Huemul BigData.
+# **Documentación Huemul BigData-Governance !**
+En esta wiki estará disponible la documentación de las clases que componen la librería BigDataGovernance de Huemul BigData.
 
 La librería está compuesta por múltiples clases, la utilización y ejemplos está detallado en cada una de las páginas que definen las clases,
 
-[huemul_Library](https://github.com/HuemulSolutions/Bigdata-Governance/wiki/huemul_Library): Clase principal de la librería, expone los métodos para conectar a Spark.
+[huemul_BigDataGovernance ](https://github.com/HuemulSolutions/Bigdata-Governance/wiki/huemul_BigDataGovernance ): es la clase inicial de la librería Huemul Big Data Governance. Esta clase expone atributos y métodos relacionados a spark, y utilitarios de uso común en cualquier proyecto BigData.
+
+[huemul_Control](https://github.com/HuemulSolutions/huemul-bigdatagovernance/wiki/huemul_Control): es la clase que posibilita la integración del desarrollo con el gobierno de datos. Control registra todas las definiciones de tablas y datalake en un diccionario de datos en PostgreSQL. Por otro lado genera un registro de actividad en la ejecución de los procesos, identificando automáticamente la trazabilidad del datalake y las tablas.
+
+[huemul_DataFrame](https://github.com/HuemulSolutions/huemul-bigdatagovernance/wiki/huemul_DataFrame): es una extensión de los DataFrame de Spark. Esta clase expone atributos y métodos relacionados a la implementación de DataQuality.
