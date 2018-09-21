@@ -4,7 +4,9 @@ Esta clase expone atributos y métodos relacionados a la implementación de Data
 ## Inicialización
 La clase se inicializa con la instancia de huemul_BigDataGovernance y Control
 ```scala
-huemul_DataFrame(huemulBigDataGov: huemul_BigDataGovernance, Control: huemul_Control)
+import com.huemulsolutions.bigdata.common._
+
+val MyDataFrame = new huemul_DataFrame(huemulBigDataGov, Control)
 ```
 
 ## Métodos para la asignación/creación de DataFrame.
