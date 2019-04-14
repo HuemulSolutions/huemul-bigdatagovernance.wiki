@@ -1,6 +1,8 @@
 # **Documentación Huemul BigData-Governance !**
 En esta wiki estará disponible la documentación de las clases que componen la librería BigDataGovernance de Huemul BigData.
 
+[Para conocer el detalle de los últimos release click acá](https://github.com/HuemulSolutions/huemul-bigdatagovernance/wiki/Release-1.2)
+
 La librería está compuesta por múltiples clases, la utilización y ejemplos está detallado en cada una de las páginas que definen las clases,
 
 [huemul_BigDataGovernance ](https://github.com/HuemulSolutions/Bigdata-Governance/wiki/huemul_BigDataGovernance ): es la clase inicial de la librería Huemul Big Data Governance. Esta clase expone atributos y métodos relacionados a spark, y utilitarios de uso común en cualquier proyecto BigData.
