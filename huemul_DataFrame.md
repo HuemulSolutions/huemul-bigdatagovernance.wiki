@@ -13,7 +13,7 @@ val MyDataFrame = new huemul_DataFrame(huemulBigDataGov, Control)
 ## Métodos para la asignación/creación de DataFrame.
 * **setDataFrame(DF: DataFrame, Alias: String, SaveInTemp: Boolean = true)**: Permite asignar el DataFrame "DF" de Spark a huemul_DataFrame, y adicionalmente crea una vista temporal con el nombre "Alias" para ser accedido desde Spark-SQL. El parámetro SaveInTemp hace referencia a guardar una copia física del DataFrame en la carpeta temporal indicada en GlobalSettings.
 
-* **DF_from_SQL(Alias: String, sql: String, SaveInTemp: Boolean = true)**: Permite ejecutar una sentencia SQL desde el parámetro "sql", y el DataFrame resultante es creado como vista temporal con el alias "Alias" para ser accedido desde Spark-SQL, el DataFrame resultante puede ser accedido usando el método DataFrame indicado al principio de esta documentación. El parámetro SaveInTemp hace referencia a guardar una copia física del DataFrame en la carpeta temporal indicada en GlobalSettings.
+* **DF_from_SQL(Alias: String, sql: String, SaveInTemp: Boolean = true, NumPartitions: Integer = null)**: Permite ejecutar una sentencia SQL desde el parámetro "sql", y el DataFrame resultante es creado como vista temporal con el alias "Alias" para ser accedido desde Spark-SQL, el DataFrame resultante puede ser accedido usando el método DataFrame indicado al principio de esta documentación. El parámetro SaveInTemp hace referencia a guardar una copia física del DataFrame en la carpeta temporal indicada en GlobalSettings. El parámetro opcional NumPartitions (desde la versión 1.3) indica la cantidad de particiones en Spark, esto permite administrar de mejor forma la performance del aplicativo .
 ```scala
 import com.huemulsolutions.bigdata.common._
 
