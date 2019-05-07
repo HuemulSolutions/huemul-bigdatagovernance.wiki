@@ -23,6 +23,7 @@ object process_yourapp {
 * **appName**: Nombre de tu aplicación, esto se usará para inicializar el objeto Spark.
 * **args**: Los argumentos que recibe el método main. Estos parámetros son los que recibe desde spark-submit
 * **globalSettings**: Seteo global con rutas globales de HDFS, cadenas de conexión y nombres de bases de datos en Hive.
+* **LocalSparkSession**: Sesión de spark inicializada por el desarrollador (opcional, si no se especifica Huemul crea una sesión spark, habilitado desde la versión 1.3).
 
 ## Parámetros de Inicialización.
 Desde spark-submit se pueden especificar una serie de parámetros que definen el comportamiento de ejecución de tu aplicación:
