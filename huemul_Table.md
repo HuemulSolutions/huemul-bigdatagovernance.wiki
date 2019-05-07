@@ -75,6 +75,12 @@ class tbl_NombreTabla(huemulBigDataGov: huemul_BigDataGovernance, Control: huemu
   this.setFrequency(huemulType_Frequency.MONTHLY)
 ...
 ```
+* **setNumPartitions()**: (disponible desde versión 1.3) Indica el número de particiones (distribuciones físicas de un archivo parquet) que se almacena al escribir en HDFS. Por lo general para un archivo de datos se crean N distribuciones del archivo, lo que implica que el almacenamiento de tablas pequeñas es muy poco óptimo. El valor predeterminado es null, por tanto se determina en forma automática por Spark. En tablas chicas se sugiere un valor pequeño (por ejemplo 2)
+```scala
+class tbl_NombreTabla(huemulBigDataGov: huemul_BigDataGovernance, Control: huemul_Control) extends huemul_Table(huemulBigDataGov, Control) with Serializable {
+  this.setNumPartitions(2)
+...
+```
 * **ApplyTableDefinition()**: Aplica todas las definiciones sobre la tabla, y realiza una validación del seteo. Este método debe ser invocado al final de la definición de la clase.
 
 ## Métodos para información relevante.
@@ -177,12 +183,12 @@ class tbl_sbif_eerr_mes(huemulBigDataGov: huemul_BigDataGovernance, Control: hue
 
 ## Métodos para ejecutar la carga de datos
 Estos métodos se establecen al instanciar la clase de la tabla, es decir, en el momento en que se requiera ejecutar una carga de datos.
-* **DF_from_SQL(Alias: String, sql: String, SaveInTemp: Boolean = true)**: Permite ejecutar una sentencia SQL desde el parámetro "sql", y el DataFrame resultante es creado como vista temporal con el alias "Alias" para ser accedido desde Spark-SQL. Es equivalente a invocar el método DataFramehuemul.DF_from_SQL
+* **DF_from_SQL(Alias: String, sql: String, SaveInTemp: Boolean = true, NumPartitions: Integer = null)**: Permite ejecutar una sentencia SQL desde el parámetro "sql", y el DataFrame resultante es creado como vista temporal con el alias "Alias" para ser accedido desde Spark-SQL. El parámetro opcional NumPartitions (desde la versión 1.3) indica la cantidad de particiones en Spark, esto permite administrar de mejor forma la performance del aplicativo. Es equivalente a invocar el método DataFramehuemul.DF_from_SQL
 * **DF_from_DF(Alias: String, DF: DataFrame, SaveInTemp: Boolean = true)**: Asigna un DataFrame a partir de un DataFrame existente, y crea una vista temporal con el alias "Alias" para ser accedido desde Spark-SQL
 * **setMappingAuto()**: Mapea en forma automática las columnas que están definidas en la tabla, con las columnas que tiene el DataFrame que será cargado. Asume que el 100% de las columnas serán cargadas.
 * **setAutoCast(value: Boolean)**: Permite hacer cast del DataFrame a los tipos de datos definidos en la tabla. Por default al procesar los datos hace autocast, si se quiere deshabilitar el autocast invocar con valor false.
 * **setApplyDistinct(value: Boolean)**: Permite hacer distinct del dataframe en forma automática para eliminar filas duplicadas. Por default al procesar los datos hace distinct, si se quiere omitir el distinct al cargar los datos se debe invocar setApplyDistinct(false), esto hará que la carga de datos sea más eficiente, sin embargo se corre el riesgo de errores en la carga por datos duplicados.
-* **executeFull(NewAlias: String): Boolean**: Ejecuta la carga de datos completa. Para las tablas de tipo "Transaction" borra el contenido anterior de la partición, y vuelve a cargar los datos del nuevo DataFrame. Para las tablas de tipo "Master" y "Reference" inserta los datos nuevos, actualiza los datos que ya existían y marca como eliminados los datos que antes existían y ahora no están en el DataFrame. El resultante de la ejecución queda disponible en el atributo "DataFramehuemul", y también se puede acceder a el mediante spark-SQL utilizando el alias del parámetro "NewAlias"
+* **executeFull(NewAlias: String, storageLevelOfDF: org.apache.spark.storage.StorageLevel = null): Boolean**: Ejecuta la carga de datos completa. Para las tablas de tipo "Transaction" borra el contenido anterior de la partición, y vuelve a cargar los datos del nuevo DataFrame. Para las tablas de tipo "Master" y "Reference" inserta los datos nuevos, actualiza los datos que ya existían y marca como eliminados los datos que antes existían y ahora no están en el DataFrame. El resultante de la ejecución queda disponible en el atributo "DataFramehuemul", y también se puede acceder a el mediante spark-SQL utilizando el alias del parámetro "NewAlias". El parámetro opcional storageLevelOfDF (desde versión 1.3) permite dejar resultado del DataFrame Final en memoria, lo que optimiza las tareas posteriores de DataQuality y validación de integridad referencia.
 ```scala
   val MyTableInstance = new tbl_NombreTabla(huemulBigDataGov, Control)
   MyTableInstance.DF_from_SQL("DatosNuevos","select 56 as codigo, 'chile' as chile ")
@@ -191,7 +197,7 @@ Estos métodos se establecen al instanciar la clase de la tabla, es decir, en el
         Control.RaiseError(s"User: Error al intentar masterizar paises(${MyTableInstance.Error_Code}): ${MyTableInstance.Error_Text}")   
 ...
 ```
-* **executeOnlyInsert(NewAlias: String): Boolean**: Ejecuta la carga de datos en modo solo insert. Para las tablas de tipo "Transaction" no es posible llamar este método. Para las tablas de tipo "Master" y "Reference" inserta los datos nuevos sin hacer modificación alguna sobre los datos existentes. El resultante de la ejecución queda disponible en el atributo "DataFramehuemul", y también se puede acceder a el mediante spark-SQL utilizando el alias del parámetro "NewAlias"
+* **executeOnlyInsert(NewAlias: String, storageLevelOfDF: org.apache.spark.storage.StorageLevel = null): Boolean**: Ejecuta la carga de datos en modo solo insert. Para las tablas de tipo "Transaction" no es posible llamar este método. Para las tablas de tipo "Master" y "Reference" inserta los datos nuevos sin hacer modificación alguna sobre los datos existentes. El resultante de la ejecución queda disponible en el atributo "DataFramehuemul", y también se puede acceder a el mediante spark-SQL utilizando el alias del parámetro "NewAlias". El parámetro opcional storageLevelOfDF (desde versión 1.3) permite dejar resultado del DataFrame Final en memoria, lo que optimiza las tareas posteriores de DataQuality y validación de integridad referencia.
 ```scala
   val MyTableInstance = new tbl_NombreTabla(huemulBigDataGov, Control)
   MyTableInstance.DF_from_SQL("DatosNuevos","select 56 as codigo, 'chile' as chile ")
@@ -200,7 +206,7 @@ Estos métodos se establecen al instanciar la clase de la tabla, es decir, en el
         Control.RaiseError(s"User: Error al intentar insertar paises(${MyTableInstance.Error_Code}): ${MyTableInstance.Error_Text}")   
 ...
 ```
-* **executeOnlyUpdate(NewAlias: String): Boolean**: Ejecuta la carga de datos en modo solo update. Para las tablas de tipo "Transaction" no es posible llamar este método. Para las tablas de tipo "Master" y "Reference" actualiza la información de los datos actuales, sin marcar registros como eliminados ni agregar datos nuevos. El resultante de la ejecución queda disponible en el atributo "DataFramehuemul", y también se puede acceder a el mediante spark-SQL utilizando el alias del parámetro "NewAlias"
+* **executeOnlyUpdate(NewAlias: String, storageLevelOfDF: org.apache.spark.storage.StorageLevel = null): Boolean**: Ejecuta la carga de datos en modo solo update. Para las tablas de tipo "Transaction" no es posible llamar este método. Para las tablas de tipo "Master" y "Reference" actualiza la información de los datos actuales, sin marcar registros como eliminados ni agregar datos nuevos. El resultante de la ejecución queda disponible en el atributo "DataFramehuemul", y también se puede acceder a el mediante spark-SQL utilizando el alias del parámetro "NewAlias". El parámetro opcional storageLevelOfDF (desde versión 1.3) permite dejar resultado del DataFrame Final en memoria, lo que optimiza las tareas posteriores de DataQuality y validación de integridad referencia.
 ```scala
   val MyTableInstance = new tbl_NombreTabla(huemulBigDataGov, Control)
   MyTableInstance.DF_from_SQL("DatosNuevos","select 56 as codigo, 'chile' as chile ")
@@ -209,7 +215,7 @@ Estos métodos se establecen al instanciar la clase de la tabla, es decir, en el
         Control.RaiseError(s"User: Error al intentar actualizar paises(${MyTableInstance.Error_Code}): ${MyTableInstance.Error_Text}")   
 ...
 ```
-* **executeSelectiveUpdate(NewAlias: String, PartitionValueForSelectiveUpdate: String): Boolean**: Hay veces en que solo queremos actualizar algunos campos y algunos registros en particular, por ejemplo actualizaciones poco frecuentes, o incluso correcciones puntuales de datos. Supongamos que tenemos una tabla de paises con código y nombre, pero además tenemos atributos adicionales que son actualizados por otros procesos (por ejemplo la población). La población estará en un fichero independiente, donde no estará el 100% de los paises todas la veces, sino que en cada carga se pueden cargar 1 o 2 paises, y se puede actualizar en cualquier momento. El comportamiento de la actualización es similar para las tablas "Master", "Reference" y "Transaction". Para el caso de las tablas de tipo "Transaction", se debe especificar la partición en particular que se desea actualizar. 
+* **executeSelectiveUpdate(NewAlias: String, PartitionValueForSelectiveUpdate: String, storageLevelOfDF: org.apache.spark.storage.StorageLevel = null): Boolean**: Hay veces en que solo queremos actualizar algunos campos y algunos registros en particular, por ejemplo actualizaciones poco frecuentes, o incluso correcciones puntuales de datos. Supongamos que tenemos una tabla de paises con código y nombre, pero además tenemos atributos adicionales que son actualizados por otros procesos (por ejemplo la población). La población estará en un fichero independiente, donde no estará el 100% de los paises todas la veces, sino que en cada carga se pueden cargar 1 o 2 paises, y se puede actualizar en cualquier momento. El comportamiento de la actualización es similar para las tablas "Master", "Reference" y "Transaction". Para el caso de las tablas de tipo "Transaction", se debe especificar la partición en particular que se desea actualizar. El parámetro opcional storageLevelOfDF (desde versión 1.3) permite dejar resultado del DataFrame Final en memoria, lo que optimiza las tareas posteriores de DataQuality y validación de integridad referencia.
 ```scala
   val MyTableInstance = new tbl_NombreTabla(huemulBigDataGov, Control)
   MyTableInstance.DF_from_SQL("DatosNuevos","select 56 as codigo, 17000000 as poblacion ")
