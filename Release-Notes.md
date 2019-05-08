@@ -1,4 +1,4 @@
-# Release 1.3
+# Release 1.3.1
 A continuación se detallas los cambios de este release. 
 
 ## **Nuevo comportamiento en la versión 1.3**
