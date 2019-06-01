@@ -1,7 +1,7 @@
 # **Documentación Huemul BigData-Governance !**
 En esta wiki estará disponible la documentación de las clases que componen la librería BigDataGovernance de Huemul BigData.
 
-[Para conocer el detalle de los últimos release click acá](https://github.com/HuemulSolutions/huemul-bigdatagovernance/wiki/Release-1.2)
+[Para conocer el detalle de los últimos release click acá](https://github.com/HuemulSolutions/huemul-bigdatagovernance/wiki/Release-Notes)
 
 La librería está compuesta por múltiples clases, la utilización y ejemplos está detallado en cada una de las páginas que definen las clases,
 
