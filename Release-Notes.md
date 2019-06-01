@@ -1,3 +1,37 @@
+# Release 1.4
+A continuación se detallas los cambios de este release. 
+
+## **Nuevo comportamiento en la versión 1.4**
+No hay nuevos comportamientos en esta versión
+
+## **Cambios en Clases / Funciones**
+Las siguientes clases y funciones tienen mejoras:
+
+**Clase huemul_Control:** 
+* TestPlan_CurrentIsOK(TotalOkExpected: Integer = null): Boolean (issue #33) Determina si todos los casos de prueba de la clase donde se ejecuta el modelo de control termina según lo esperado  .
+
+```scala
+//Espera que se hayan ejecutado 10 casos de prueba en forma correcta, si el parámetro no se especifica, se espera que el 100% de los casos ejecutados hayan terminado de forma correcta
+if (!control.TestPlan_CurrentIsOK(10)) {
+  //error
+}
+```
+
+* TestPlan_IsOkById(TestPlanId: String, TotalProcessExpected: Integer ): Boolean (issue #33) verifica que "TotalProcessExpected" cantidad de clases hayan terminado correctamente el plan de pruebas, para ello se debe haber validado la ejecución del plan de pruebas de cada clase con el método **TestPlan_CurrentIsOK**   .
+
+```scala
+//Espera que se hayan ejecutado 5 clases correctamente 
+if (!control.TestPlan_IsOkById("testplan_001",5)) {
+  //error
+}
+```
+
+## **Corrección de Bug**
+Se implementan las siguientes correcciones:
+
+- Corrección de bug al almacenar detalle de filas con error en DQ.
+
+
 # Release 1.3.1
 A continuación se detallas los cambios de este release. 
 
