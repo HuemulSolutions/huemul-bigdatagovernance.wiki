@@ -48,7 +48,7 @@ Las siguientes clases y funciones tienen mejoras/cambios:
   if (huemulLib.hiveTable_exists("production_master", "tbl_DatosBasicos_mes"))
       println("tabla existe")
 ```
-* (issue #49) getPath(pathFromGlobal: ArrayBuffer[huemul_KeyValuePath]): String: Retorna el path específico según el esquema entregado.
+* [issue #49](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/49) getPath(pathFromGlobal: ArrayBuffer[huemul_KeyValuePath]): String: Retorna el path específico según el esquema entregado.
 
 ```scala
   //Retorna el path donde se almacenan los backup de tablas maestras
@@ -96,7 +96,7 @@ TablaMaster.DF_from_DF(DF_RAW.DataFramehuemul.DataFrame, "DF_RAW_final", "DF_Ori
 ```
 
 **Clase huemul_Columns:** 
-* (issue #38) setMDM_EnableOldValue_FullTrace(value: Boolean): Indica que se guardará la historia de todos los cambios sufridos por un campo en particular.
+* [issue #38](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/38) setMDM_EnableOldValue_FullTrace(value: Boolean): Indica que se guardará la historia de todos los cambios sufridos por un campo en particular.
 
 ```scala
   val Monto = new huemul_Columns(IntegerType,true,"datos Monto")
