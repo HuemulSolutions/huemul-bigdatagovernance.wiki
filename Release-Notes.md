@@ -25,6 +25,44 @@ Este nuevo release contiene lo siguiente:
 - [issue #35](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/35): Se debe ejecutar script de actualización del modelo de control por compatibilidad del modelo de control de procesos con Oracle.
 - Se cambia de mayúscula a minúscula algunos nombres de métodos y atributos.
 
+## Actualización desde versión 1.4.1
+Para actualizar a esta nueva versión, se deben realizar las siguientes acciones:
+
+**1. Actualizar modelo de control de procesos:** para ello ejecutar el siguiente script [huemul_bdg_upgrade_1.4_to_2.0.sql](https://github.com/HuemulSolutions/huemul-bigdatagovernance/blob/master/src/main/resources/Instalacion/upgrade%20from%201.41%20to%202.0/huemul_bdg_upgrade_1.4_to_2.0.sql)
+
+**2. Agregar configuración en globalSettings:** Incluir la siguiente configuración adicional en el proyecto (reemplazar valores de "database" y "path" según corresponda.
+```scala
+   //BACKUP
+   Global.MDM_SaveBackup = true
+   Global.MDM_Backup_Path.append(new huemul_KeyValuePath("production","hdfs:///user/data/production/backup/"))
+   Global.MDM_Backup_Path.append(new huemul_KeyValuePath("experimental","hdfs://hdfs:///user/data/experimental/backup/"))
+      
+   //DATA QUALITY PATH & DATABASE
+   Global.DQ_SaveErrorDetails = true
+   Global.DQError_DataBase.append(new huemul_KeyValuePath("production","production_master"))   
+   Global.DQError_DataBase.append(new huemul_KeyValuePath("experimental","experimental_master"))
+   
+   Global.DQError_Path.append(new huemul_KeyValuePath("production","hdfs:///user/data/production/dq/"))
+   Global.DQError_Path.append(new huemul_KeyValuePath("experimental","hdfs://hdfs:///user/data/experimental/dq/"))
+   
+   //MDM OLD VALUE FULL TRACE PATH & DATABASE
+   Global.MDM_SaveOldValueTrace = true
+   Global.MDM_OldValueTrace_DataBase.append(new huemul_KeyValuePath("production","production_oldvalue"))   
+   Global.MDM_OldValueTrace_DataBase.append(new huemul_KeyValuePath("experimental","experimental_oldvalue"))
+   
+   Global.MDM_OldValueTrace_Path.append(new huemul_KeyValuePath("production","hdfs:///user/data/production/oldvalue/"))
+   Global.MDM_OldValueTrace_Path.append(new huemul_KeyValuePath("experimental","hdfs://hdfs:///user/data/experimental/oldvalue/"))
+```
+**3. Incluir huemul_sql_decode.jar en la ejecución de spark-submit:** Se requiere este JAR adicional para la generación del linaje a nivel de campos y track de querys. Descargar desde [mvn repository](https://mvnrepository.com/artifact/com.huemulsolutions.bigdata/huemul-sql-decode/1.0)
+
+## Nueva Instalación
+Para una instalación nueva, se deben realizar las siguientes acciones:
+
+**1. Instalar modelo de control de procesos:** para ello ejecutar el siguiente script [huemul_bdg_2.0 SQL](https://github.com/HuemulSolutions/huemul-bigdatagovernance/blob/master/src/main/resources/Instalacion/huemul_bdg_2.0_minor.sql)
+
+**2. Incluir huemul_sql_decode.jar en la ejecución de spark-submit:** Se requiere este JAR adicional para la generación del linaje a nivel de campos y track de querys. Descargar desde [mvn repository](https://mvnrepository.com/artifact/com.huemulsolutions.bigdata/huemul-sql-decode/1.0)
+
+
 A continuación se detallas los cambios de este release en cada clase. 
 ## **Cambios en Clases / Funciones**
 Las siguientes clases y funciones tienen mejoras/cambios:
