@@ -1,3 +1,72 @@
+# Release 2.1
+Este nuevo release contiene lo siguiente:
+
+- [issue #56](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/56): Incorpora opción para dejar registros en detalle de DQ cuando se utiliza el método executeOnlyInsert
+- [issue #58](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/58): Excluye registros que no cumplen con condiciones de DQ (con huemul_DataQuality y FK), para ello se agrega el tipo WARNING_EXCLUDE, quedando los tres tipos de notificación de la siguiente forma:
+   * huemulType_DQNotification.WARNING_ERROR: Genera un error que detiene la ejecución.
+   * huemulType_DQNotification.WARNING_EXCLUDE(nuevo): Genera un warning, excluye los registros que no cumplen con la condición (son almacenados en la tabla [nombre_tabla]_dq), y la ejecución continúa con el resto de las filas.
+   * huemulType_DQNotification.WARNING: Se genera un warning, los registros con fallas son almacenados en la tabla detallada de DQ (en caso de estar activa) y la ejecución continúa con el 100% de las filas (buenas y malas).
+- [issue #60](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/60): Incluye Id de DQ en la tabla de detalle de DQ: permite enlazar modelo de control con detalle de DQ
+- [issue #62](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/62): Incorpora detalle del avance en las reglas de DQ, y posibilidad de separar la ejecución para ambientes pequeños.
+- [issue #64](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/64): Crea método savePersistToDisk para guardar el resultado de un DF en HDFS
+- [issue #68](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/68): Permite crear cache de metadata de HIVE para mejorar tiempo de respuesta al inicio de ejecución.
+- [issue #71](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/71): Incorpora versión del modelo de control para mejorar la compatibilidad entre versiones.
+- [issue #72](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/72): Guarda la versión de huemul y modelo de control ejecutados en la tabla control_processExec
+- [issue #73](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/73): Parametrizar los códigos de error externos para PK y FK
+- [issue #63](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/63): Optimización de código:
+
+## Actualización desde versión 2.1 y 2.0.1
+Para actualizar a esta nueva versión, se deben realizar las siguientes acciones:
+
+**1. Actualizar modelo de control de procesos:** para ello ejecutar el siguiente script [huemul_bdg_upgrade_2.0_to_2.1.sql](https://github.com/HuemulSolutions/huemul-bigdatagovernance/blob/master/src/main/resources/Instalacion/upgrade%20from%202.0%20to%202.1/huemul_bdg_upgrade_2.0_to_2.1.sql)
+
+**2. Agregar configuración en globalSettings:** Incluir la siguiente configuración opcional en el proyecto.
+```scala
+   Global.HIVE_HourToUpdateMetadata = 5 //indica la cantidad de horas para refrescar el cache de metadata obtenido desde HIVE
+```
+
+## Nueva Instalación
+Para una instalación nueva, se deben realizar las siguientes acciones:
+
+**1. Instalar modelo de control de procesos:** para ello ejecutar el siguiente script [huemul_bdg_2.1 SQL](https://github.com/HuemulSolutions/huemul-bigdatagovernance/blob/master/src/main/resources/Instalacion/huemul_bdg_2.1_minor.sql)
+
+**2. Incluir huemul_sql_decode.jar en la ejecución de spark-submit:** Se requiere este JAR adicional para la generación del linaje a nivel de campos y track de querys. Descargar desde [mvn repository](https://mvnrepository.com/artifact/com.huemulsolutions.bigdata/huemul-sql-decode/1.0)
+
+
+A continuación se detallas los cambios de este release en cada clase. 
+## **Cambios en Clases / Funciones**
+Las siguientes clases y funciones tienen mejoras/cambios:
+
+**Clase huemul_Table:** 
+* [issue #56](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/56) El método executeOnlyInsert de huemul_table tiene tres variantes 
+
+```scala
+def executeOnlyInsert(NewAlias: String, storageLevelOfDF: org.apache.spark.storage.StorageLevel = null): Boolean --> compatible con versiones anteriores
+
+def executeOnlyInsert(NewAlias: String, RegisterOnlyInsertInDQ: Boolean): Boolean --> nueva variante, requiere el parámetro RegisterOnlyInsertInDQ
+
+def executeOnlyInsert(NewAlias: String, storageLevelOfDF: org.apache.spark.storage.StorageLevel, RegisterOnlyInsertInDQ: Boolean): Boolean --> nueva variante, requiere los parámetros storageLevelOfDF (antiguo) y RegisterOnlyInsertInDQ (nuevo parámetro).
+```
+
+El valor por default para el nuevo parámetro RegisterOnlyInsertInDQ es false, de esta forma se mantiene compatibilidad con versiones anteriores.
+
+**Clase huemul_Table_Relationship:** 
+* [issue #58](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/58) Se agrega el método setNotification(value: huemulType_DQNotification), el cual indica el nivel de criticidad de la validación de FK
+
+**Ejemplo en FK:**
+```scala
+  val itbl_DatosBasicos = new tbl_DatosBasicos(HuemulLib,Control)
+  val fk_tbl_DatosBasicos = new huemul_Table_Relationship(itbl_DatosBasicos, false).setNotification(huemulType_DQNotification.WARNING_EXCLUDE).broadcastJoin(true)
+  fk_tbl_DatosBasicos.AddRelationship(itbl_DatosBasicos.TipoValor , TipoValor)
+```
+
+El valor por default es "ERROR", de esta forma se mantiene el comportamiento y compatibilidad con versiones anteriores. las opciones ahora son las siguientes:
+   * huemulType_DQNotification.WARNING_ERROR: Genera un error que detiene la ejecución.
+   * huemulType_DQNotification.WARNING_EXCLUDE: Genera un warning, excluye los registros que no cumplen con la condición (son almacenados en la tabla [nombre_tabla]_dq), y la ejecución continúa con el resto de las filas.
+   * huemulType_DQNotification.WARNING: Se genera un warning, los registros con fallas son almacenados en la tabla detallada de DQ (en caso de estar activa) y la ejecución continúa con el 100% de las filas (buenas y malas).
+
+
+
 # Release 2.0
 Este nuevo release contiene lo siguiente:
 
