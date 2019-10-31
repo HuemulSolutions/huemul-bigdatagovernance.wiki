@@ -15,7 +15,7 @@ Este nuevo release contiene lo siguiente:
 - [issue #73](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/73): Parametrizar los códigos de error externos para PK y FK
 - [issue #63](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/63): Optimización de código:
 
-## Actualización desde versión 2.1 y 2.0.1
+## Actualización desde versión 2.0 y 2.0.1
 Para actualizar a esta nueva versión, se deben realizar las siguientes acciones:
 
 **1. Actualizar modelo de control de procesos:** para ello ejecutar el siguiente script [huemul_bdg_upgrade_2.0_to_2.1.sql](https://github.com/HuemulSolutions/huemul-bigdatagovernance/blob/master/src/main/resources/Instalacion/upgrade%20from%202.0%20to%202.1/huemul_bdg_upgrade_2.0_to_2.1.sql)
@@ -37,7 +37,29 @@ A continuación se detallas los cambios de este release en cada clase.
 ## **Cambios en Clases / Funciones**
 Las siguientes clases y funciones tienen mejoras/cambios:
 
+**Clase huemul_DataFrame:** 
+* [issue #64](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/64) El nuevo método savePersistToDisk permite guardar los resultados de un DF en formato parquet, recibe los siguientes parámetros:
+   * OverriteIfExist: Boolean: Indica si debe sobreescribir el contenido anterior de la tabla (true), de lo contrario (false), agrega el nuevo contenido al ya existente.
+   * tableNameInHive: String: Indica el nombre que tendrá la tabla en Hive. El mismo nombre es utilizado para crear la estructura parquet.
+   * localPath: String: Indica la ruta local donde se guardarán los datos, esto a partir de la ruta global.
+   * globalPath: ArrayBuffer[huemul_KeyValuePath]: ruta global donde se guardará el fichero parquet (ruta definida en globalSettings). Este parámetro es opcional, en caso de no especificar se toma la ruta definida en SANDBOX_BigFiles_Path.
+   * databaseName: ArrayBuffer[huemul_KeyValuePath: Este parámetro es opcional e indica la base de datos donde se creará la tabla en hive. En caso de no especificar, la tabla será creada en la base de datos Sandbox (SANDBOX_DataBase).
+
+Ejemplo: el siguiente ejemplo muestra la apertura de un archivo RAW de taxis de NewYork, el dataFrame resultante es guardado en disco con el nombre "taxi_yellow_${param_year}_${param_month}"
+
+```scala
+      var DF_RAW =  new yellow_tripdata_mes(huemulBigDataGov, Control)
+      if (!DF_RAW.open("DF_RAW", Control, param_year, param_month, 1, 0, 0, 0))       
+        Control.RaiseError(s"error encontrado, abortar: ${DF_RAW.Error.ControlError_Message}")
+      
+      Control.NewStep("Guardando datos en bruto en sandbox")
+      DF_RAW.DataFramehuemul.savePersistToDisk(true, s"taxi_yellow_${param_year}_${param_month}", "taxi") //, globalPath, databaseName)
+      
+```
+
 **Clase huemul_Table:** 
+* [issue #73](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/73) implementa el método **setPK_externalCode(value: String)**: Indica el código externo para indicar la validación de PK sobre la tabla.
+
 * [issue #56](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/56) El método executeOnlyInsert de huemul_table tiene tres variantes 
 
 ```scala
@@ -50,7 +72,19 @@ def executeOnlyInsert(NewAlias: String, storageLevelOfDF: org.apache.spark.stora
 
 El valor por default para el nuevo parámetro RegisterOnlyInsertInDQ es false, de esta forma se mantiene compatibilidad con versiones anteriores.
 
+* [issue #58](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/58) Se agrega el método setSaveDQErrorOnce(value: Boolean), el valor true indica que guardará el resultado de DQ de una sola vez, acumulando todos los resultados en un DF, mientras que el valor false indica que guardará el detalle de DQ cada vez que lo detecta. El valor false permite usar menos memoria en el ambiente, sin embargo graba mas veces en disco. El valor por default es true.
+
 **Clase huemul_Table_Relationship:** 
+* [issue #73](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/73) implementa los siguientes métodos:
+* **setExternalCode(value: String): huemul_Table_Relationship**: Indica el código externo para indicar la validación de FK.
+
+Ejemplo: 
+```scala
+  val itbl_DatosBasicos = new tbl_DatosBasicos(HuemulLib,Control)
+  val fk_tbl_DatosBasicos = new huemul_Table_Relationship(itbl_DatosBasicos, false).setExternalCode("USER_FK_CODE")
+  fk_tbl_DatosBasicos.AddRelationship(itbl_DatosBasicos.TipoValor , TipoValor)
+```
+
 * [issue #58](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/58) Se agrega el método setNotification(value: huemulType_DQNotification), el cual indica el nivel de criticidad de la validación de FK
 
 **Ejemplo en FK:**
@@ -65,6 +99,17 @@ El valor por default es "ERROR", de esta forma se mantiene el comportamiento y c
    * huemulType_DQNotification.WARNING_EXCLUDE: Genera un warning, excluye los registros que no cumplen con la condición (son almacenados en la tabla [nombre_tabla]_dq), y la ejecución continúa con el resto de las filas.
    * huemulType_DQNotification.WARNING: Se genera un warning, los registros con fallas son almacenados en la tabla detallada de DQ (en caso de estar activa) y la ejecución continúa con el 100% de las filas (buenas y malas).
 
+**Clase huemul_Columns:** 
+* [issue #73](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/73) implementa los siguientes métodos:
+
+* **setIsUnique(externalCode: String = null): huemul_Columns**: Indica que campo es parte de la PK, y en parámetro indica código externo. Este método reemplazará al método setIsUnique(value: Boolean), el cual será deprecado en la versión 3.0
+* **setNullable(externalCode: String = null): huemul_Columns**: Indica que campo permite nulos, y en parámetro indica código externo. Este método reemplazará al método setNullable(value: Boolean), el cual será deprecado en la versión 3.0
+* **setDQ_MinLen(value: Integer, externalCode: String = null): huemul_Columns**: Indica el largo mínimo del campo, en el segundo parámetro indica código externo. Este método reemplazará al método setDQ_MinLen(value: Integer), el cual será deprecado en la versión 3.0
+* **setDQ_MaxLen(value: Integer, externalCode: String = null): huemul_Columns**: Indica el largo máximo del campo, en el segundo parámetro indica código externo. Este método reemplazará al método setDQ_MaxLen(value: Integer), el cual será deprecado en la versión 3.0
+* **setDQ_MinDecimalValue(value: Decimal, externalCode: String = null): huemul_Columns**: Indica el valor decimal mínimo para el campo, en el segundo parámetro indica código externo. Este método reemplazará al método setDQ_MinDecimalValue(value: Decimal), el cual será deprecado en la versión 3.0
+* **setDQ_MaxDecimalValue(value: Decimal, externalCode: String = null): huemul_Columns**: Indica el valor decimal máximo para el campo, en el segundo parámetro indica código externo. Este método reemplazará al método setDQ_MaxDecimalValue(value: Decimal), el cual será deprecado en la versión 3.0
+* **setDQ_MinDateTimeValue(value: String, externalCode: String = null): huemul_Columns**: Indica el valor mínimo de fecha y hora aceptado, en el segundo parámetro indica código externo. Este método reemplazará al método setDQ_MinDateTimeValue(value: String), el cual será deprecado en la versión 3.0
+* **setDQ_MaxDateTimeValue(value: String, externalCode: String = null): huemul_Columns**: Indica el valor máximo de fecha y hora aceptado, en el segundo parámetro indica código externo. Este método reemplazará al método setDQ_MaxDateTimeValue(value: String), el cual será deprecado en la versión 3.0
 
 
 # Release 2.0
