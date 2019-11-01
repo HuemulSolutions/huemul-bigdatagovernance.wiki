@@ -23,6 +23,24 @@ MyDataFrame.DF_from_SQL("YourAlias","select * from yourTable")
 
 * **DF_from_RAW(rowRDD: RDD[Row], Alias: String)**: Permite crear un DataFrame a partir de un objeto RDD[row], y el DataFrame resultante es creado como vista temporal con el alias "Alias" para ser accedido desde Spark-SQL, el DataFrame resultante puede ser accedido usando el método DataFrame indicado al principio de esta documentación.
 
+* **savePersistToDisk(overwriteIfExist: Boolean, tableNameInHive: String, localPath: String, globalPath: ArrayBuffer[huemul_KeyValuePath] = huemulBigDataGov.GlobalSettings.SANDBOX_BigFiles_Path, databaseName: ArrayBuffer[huemul_KeyValuePath] = huemulBigDataGov.GlobalSettings.SANDBOX_DataBase ): Boolean**: permite guardar los resultados de un DF en formato parquet, recibe los siguientes parámetros:
+   * OverriteIfExist: Boolean: Indica si debe sobreescribir el contenido anterior de la tabla (true), de lo contrario (false), agrega el nuevo contenido al ya existente.
+   * tableNameInHive: String: Indica el nombre que tendrá la tabla en Hive. El mismo nombre es utilizado para crear la estructura parquet.
+   * localPath: String: Indica la ruta local donde se guardarán los datos, esto a partir de la ruta global.
+   * globalPath: ArrayBuffer[huemul_KeyValuePath]: ruta global donde se guardará el fichero parquet (ruta definida en globalSettings). Este parámetro es opcional, en caso de no especificar se toma la ruta definida en SANDBOX_BigFiles_Path.
+   * databaseName: ArrayBuffer[huemul_KeyValuePath: Este parámetro es opcional e indica la base de datos donde se creará la tabla en hive. En caso de no especificar, la tabla será creada en la base de datos Sandbox (SANDBOX_DataBase).
+
+Ejemplo: el siguiente ejemplo muestra la apertura de un archivo RAW de taxis de NewYork, el dataFrame resultante es guardado en disco con el nombre "taxi_yellow_${param_year}_${param_month}"
+
+```scala
+      var DF_RAW =  new yellow_tripdata_mes(huemulBigDataGov, Control)
+      if (!DF_RAW.open("DF_RAW", Control, param_year, param_month, 1, 0, 0, 0))       
+        Control.RaiseError(s"error encontrado, abortar: ${DF_RAW.Error.ControlError_Message}")
+      
+      Control.NewStep("Guardando datos en bruto en sandbox")
+      DF_RAW.DataFramehuemul.savePersistToDisk(true, s"taxi_yellow_${param_year}_${param_month}", "taxi") //, globalPath, databaseName)
+``` 
+
 ## Métodos para acceder al DataFrame.
 * **DataFrame: DataFrame**: Devuelve un objeto DataFrame de Spark
 * **getDataSchema(): StructType**: Devuelve el esquema del DataFrame
