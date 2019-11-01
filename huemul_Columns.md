@@ -14,7 +14,7 @@ class tbl_NombreTabla(huemulBigDataGov: huemul_BigDataGovernance, Control: huemu
 
   /**********   C O L U M N A S   ****************************************/
   val codigo = new huemul_Columns (IntegerType, true,"codigo del pais")
-  codigo.setIsPK(true)
+      .setIsPK("COD_ERROR")
     
   val nombre = new huemul_Columns (StringType, true, "nombre del pais") 
   nombre.setARCO_Data(false)  
@@ -38,30 +38,40 @@ class huemul_Columns(param_DataType: DataType
 ## Métodos para la configuración de la columna.
 Estos métodos permiten configurar las columnas, en forma similar a como se haría en una tabla tradicional. Adicionalmente estos parámetros son almacenados en el modelo de Gobierno de Datos en PostgreSQL.
 
-* **setIsPK(value: Boolean)**: Identifica la columna como parte de la clave primaria. Si hay varias columnas que componen la Primary Key, se debe agregar este método a dichas columnas. Al momento de ejecutar la carga de la tabla, se realiza la validación de PK
+* **setIsOK(externalCode: String = null): huemul_Columns**: Identifica la columna como parte de la clave primaria. Si hay varias columnas que componen la Primary Key, se debe agregar este método a dichas columnas. Al momento de ejecutar la carga de la tabla, se realiza la validación de PK
 ```scala
-  val codigo = new huemul_Columns (IntegerType, true,"codigo del pais")
-  codigo.setIsPK(true)
+  val codigo = new huemul_Columns (IntegerType, true,"codigo del pais").setIsPK("COD_ERROR")
 ...
 ```
-* **setIsUnique(value: Boolean)**: Identifica la columna como única, es decir, los valores para esta columna en la tabla no se pueden repetir. En el caso de tablas de tipo "Transaction", la validación de Unique se hace a nivel de partición. Al momento de ejecutar la carga de la tabla, se realiza la validación de Unique para cada columna.
+
+* **setIsUnique(externalCode: String = null): huemul_Columns**: Identifica la columna como única, es decir, los valores para esta columna en la tabla no se pueden repetir. En el caso de tablas de tipo "Transaction", la validación de Unique se hace a nivel de partición. Al momento de ejecutar la carga de la tabla, se realiza la validación de Unique para cada columna. El parámetro externalCode indica código externo
 ```scala
-  val nombre = new huemul_Columns (StringType, true, "nombre del pais") 
-  nombre.setIsUnique(true)
+  val nombre = new huemul_Columns (StringType, true, "nombre del pais").setIsUnique("COD_ERROR")
 ...
 ```
-* **setNullable(value: Boolean)**: Identifica la columna como posible de contener valores nulos. Por default al momento de crear una columna SetNullable contiene el valor false, es decir, la columna no puede contener nulos, para permitir nulos es setNullable(true). Al momento de ejecutar la carga de la tabla, se realiza la validación de nulos para cada columna.
+
+Este método reemplazará al método setIsUnique(value: Boolean), el cual será deprecado en la versión 3.0
+
+* **setNullable(externalCode: String = null): huemul_Columns**: Identifica la columna como posible de contener valores nulos. Por default al momento de crear una columna SetNullable está deshabilitado, es decir, la columna no puede contener nulos. Al momento de ejecutar la carga de la tabla, se realiza la validación de nulos para cada columna. Parámetro externalCode indica código externo del error
 ```scala
-  val poblacion= new huemul_Columns (IntegerType, true,"cantidad de personas en un pais")
-  poblacion.setNullable(true)
+  val poblacion= new huemul_Columns (IntegerType, true,"cantidad de personas en un pais").setNullable("COD_ERROR")
 ...
 ```
+
+Este método reemplazará al método setNullable(value: Boolean), el cual será deprecado en la versión 3.0
+
 * **setDefaultValue(value: String)**: Establece el valor por default de la columna, siempre y cuando la columna no sea especificada en el mapeo. Para datos de tipo StringType se debe especifiar "'de esta forma'" (con comilla simple dentro de la comilla doble). Al momento de ejecutar la carga de la tabla, se usa el valor por default en caso que la columna sea opcional, y no se especifique el mapeo. ESTE MÉTODO NO REEMPLAZA LOS VALORES NULL QUE PUEDA CONTENER UN CAMPO, PARA ELLO DEBE USAR LÓGICA DE NEGOCIO EN EL SQL DEL DATAFRAM
 ```scala
   val poblacion= new huemul_Columns (IntegerType, true,"cantidad de personas en un pais")
   poblacion.setDefaultValue("0")
 ...
 ```
+
+**LOS SIGUIENTES MÉTODOS SERÁN DEPRECADOS EN LA VERSIÓN 3.0**
+* **setIsPK(value: Boolean)**.
+* **setIsUnique(value: Boolean)**.
+* **setNullable(value: Boolean)**.
+
 ## Métodos para cambios en tablas maestras (SCD)
 Estos métodos permiten administrar en forma automática los cambios que pueden sufrir los datos de catálogos maestros.
 
@@ -84,46 +94,53 @@ Estos métodos permiten administrar en forma automática los cambios que pueden 
 ...
 ```
 
-
 ## Métodos de DataQuality.
 Estos métodos permiten aplicar calidad de datos en forma automática sobre cada columna.
 
-* **setDQ_MinLen(value: Integer)**: Establece el largo mínimo que puede tener el contenido de cada fila para la columna.
+* **setDQ_MinLen(value: Integer, externalCode: String = null): huemul_Columns**: Establece el largo mínimo que puede tener el contenido de cada fila para la columna. Parámetro externalCode indica código externo del error.
 ```scala
-  val nombre = new huemul_Columns (StringType, true, "nombre del pais")
-  nombre.setDQ_MinLen(2)
+  val nombre = new huemul_Columns (StringType, true, "nombre del pais").setDQ_MinLen(2,"COD_ERROR")
 ...
 ```
-* **DQ_MaxLen(value: Integer)**: Establece el largo máximo que puede tener el contenido de cada fila para la columna.
+Este método reemplazará al método setDQ_MinLen(value: Integer), el cual será deprecado en la versión 3.0
+* **setDQ_MaxLen(value: Integer, externalCode: String = null): huemul_Columns**: Establece el largo máximo que puede tener el contenido de cada fila para la columna. Parámetro externalCode indica código externo del error.
 ```scala
-  val nombre = new huemul_Columns (StringType, true, "nombre del pais")
-  nombre.DQ_MaxLen(50)
+  val nombre = new huemul_Columns (StringType, true, "nombre del pais").setDQ_MaxLen(50,"COD_ERROR")
 ...
 ```
-* **setDQ_MinDecimalValue(value: Decimal)**: Establece el valor mínimo de un dato de tipo numérico.
+Este método reemplazará al método setDQ_MaxLen(value: Integer), el cual será deprecado en la versión 3.0
+* **setDQ_MinDecimalValue(value: Decimal, externalCode: String = null): huemul_Columns**: Establece el valor mínimo de un dato de tipo numérico. Parámetro externalCode indica código externo del error.
 ```scala
-  val codigo = new huemul_Columns (IntegerType, true,"codigo del pais")
-  codigo.setDQ_MinDecimalValue(1)
+  val codigo = new huemul_Columns (IntegerType, true,"codigo del pais").setDQ_MinDecimalValue(1,"COD_ERROR")
 ...
 ```
-* **DQ_MaxDecimalValue(value: Decimal)**: Establece el valor máximo de un dato de tipo numérico.
+Este método reemplazará al método setDQ_MinDecimalValue(value: Decimal), el cual será deprecado en la versión 3.0
+* **setDQ_MaxDecimalValue(value: Decimal, externalCode: String = null): huemul_Columns**: Establece el valor máximo de un dato de tipo numérico. Parámetro externalCode indica código externo del error.
 ```scala
-  val codigo = new huemul_Columns (IntegerType, true,"codigo del pais")
-  codigo.DQ_MaxDecimalValue(200)
+  val codigo = new huemul_Columns (IntegerType, true,"codigo del pais").setDQ_MaxDecimalValue(200,"COD_ERROR")
 ...
 ```
-* **setDQ_MinDateTimeValue(value: String)**: Establece el valor mínimo de un dato de tipo fecha/hora.
+Este método reemplazará al método setDQ_MaxDecimalValue(value: Decimal), el cual será deprecado en la versión 3.0
+* **setDQ_MinDateTimeValue(value: String, externalCode: String = null): huemul_Columns**: Establece el valor mínimo de un dato de tipo fecha/hora. Parámetro externalCode indica código externo del error.
 ```scala
-  val fecha = new huemul_Columns (TimeStampType, true,"Fecha de independencia")
-  fecha.setDQ_MinDateTimeValue("1800-01-01")
+  val fecha = new huemul_Columns (TimeStampType, true,"Fecha de independencia").setDQ_MinDateTimeValue("1800-01-01","COD_ERROR")
 ...
 ```
-* **DQ_MaxDateTimeValue(value: String)**: Establece el valor máximo de un dato de tipo fecha/hora.
+Este método reemplazará al método setDQ_MinDateTimeValue(value: String), el cual será deprecado en la versión 3.0
+* **setDQ_MaxDateTimeValue(value: String, externalCode: String = null): huemul_Columns**: Establece el valor máximo de un dato de tipo fecha/hora. Parámetro externalCode indica código externo del error.
 ```scala
-  val fecha = new huemul_Columns (TimeStampType, true,"Fecha de independencia")
-  fecha.DQ_MaxDateTimeValue("2050-01-01")
+  val fecha = new huemul_Columns (TimeStampType, true,"Fecha de independencia").setDQ_MaxDateTimeValue("2050-01-01","COD_ERROR")
 ...
 ```
+Este método reemplazará al método setDQ_MaxDateTimeValue(value: String), el cual será deprecado en la versión 3.0
+
+**LOS SIGUIENTES MÉTODOS SERÁN DEPRECADOS EN LA VERSIÓN 3.0**
+* **setDQ_MinLen(value: Integer)**.
+* **setDQ_MaxLen(value: Integer)**.
+* **setDQ_MinDecimalValue(value: Decimal)**.
+* **setDQ_MaxDecimalValue(value: Decimal)**.
+* **setDQ_MinDateTimeValue(value: String)**.
+* **setDQ_MaxDateTimeValue(value: String)**.
 
 ## Métodos de información adicional.
 Estos métodos permiten agregar información relevante acerca de cada columna.
