@@ -85,6 +85,14 @@ class tbl_NombreTabla(huemulBigDataGov: huemul_BigDataGovernance, Control: huemu
 ```
 * **ApplyTableDefinition()**: Aplica todas las definiciones sobre la tabla, y realiza una validación del seteo. Este método debe ser invocado al final de la definición de la clase.
 
+## Métodos para optimización.
+Estos métodos permiten configurar el rendimiento.
+* **setNumPartitions(value: Integer)**: Indica la cantidad de archivos que generará al guardar el fichero (1 para archivos pequeños, de esta forma se evita el problema de los archivos pequeños en HDFS.
+
+```scala
+   this.setNumPartitions(1)
+```
+
 ## Métodos para información relevante.
 Estos métodos permiten agregar información de documentación de la tabla. Cuando se crea la instancia de la clase se almacena esta información en forma automática en el modelo de Gobierno de Datos en PostgreSQL, y puede ser consultado por cualquier persona con acceso al diccionario de datos.
 * **setDescription(value: String)**: Descripción del contenido de la tabla
