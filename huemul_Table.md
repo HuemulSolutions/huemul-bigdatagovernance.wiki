@@ -12,6 +12,8 @@ import com.huemulsolutions.bigdata.tables._
 class tbl_NombreTabla(huemulBigDataGov: huemul_BigDataGovernance, Control: huemul_Control) extends huemul_Table(huemulBigDataGov, Control) with Serializable {
   /**********   C O N F I G U R A C I O N   D E   L A   T A B L A   ****************************************/
 
+  /**********   S E T E O   O P T I M I Z A C I O N   ****************************************/
+
   /**********   S E T E O   I N F O R M A T I V O   ****************************************/
 
   /**********   D A T A   Q U A L I T Y   T A B L E   ****************************************/
@@ -148,6 +150,11 @@ Estos métodos permiten agregar DataQuality de integridad referencial entre tabl
 
 * **huemul_Table_Relationship(Class_TableName: Object, allowNull: Boolean)**: Permite establecer una relación de integridad referencial entre tablas. El parámetro Class_TableName recibe la tabla que tiene los datos maestros, y el parámetro allowNull establece la posibilidad de nulos (relación 0 a muchos).
 * **huemul_Table_RelationshipColumns (pk: huemul_Columns, fk: huemul_Columns)**: Permite especificar las columnas que conforman la relación entre las tablas. El parámetro "pk" es la columna de la tabla externa, y el parámetro "fk" recibe la columna de la tabla que se está definiendo.
+* **setExternalCode(value: String): huemul_Table_Relationship**: Indica el código externo para indicar la validación de FK
+* **setNotification(value: huemulType_DQNotification ): huemul_Table_Relationship**: indica el nivel de criticidad para la notificación de la validación de FK. El valor por default es "ERROR", de esta forma se mantiene el comportamiento y compatibilidad con versiones anteriores. las opciones ahora son las siguientes:
+   * huemulType_DQNotification.WARNING_ERROR: Genera un error que detiene la ejecución.
+   * huemulType_DQNotification.WARNING_EXCLUDE: Genera un warning, excluye los registros que no cumplen con la condición (son almacenados en la tabla [nombre_tabla]_dq), y la ejecución continúa con el resto de las filas.
+   * huemulType_DQNotification.WARNING: Se genera un warning, los registros con fallas son almacenados en la tabla detallada de DQ (en caso de estar activa) y la ejecución continúa con el 100% de las filas (buenas y malas).
 
 ### Ejemplo de implementación de Integridad Referencia.
 ```scala
@@ -176,7 +183,7 @@ class tbl_sbif_eerr_mes(huemulBigDataGov: huemul_BigDataGovernance, Control: hue
   //ESTABLECE INSTANCIA DE LA TABLA QUE CONTIENE LA PK
   val itbl_comun_institucion = new tbl_comun_institucion(huemulBigDataGov,Control)
   //huemul_Table_Relationship: CREA RELACIÓN ENTRE TABLAS, NO PERMITE VALORES EN NULOS
-  val fk_tbl_comun_institucion = new huemul_Table_Relationship(itbl_comun_institucion, false)
+  val fk_tbl_comun_institucion = new huemul_Table_Relationship(itbl_comun_institucion, false).setNotification(huemulType_DQNotification.WARNING_EXCLUDE).setExternalCode("USER_FK_CODE").broadcastJoin(true)
   //AGREGA RELACION DE COLUMNAS ENTRE TABLAS
   fk_tbl_comun_institucion.AddRelationship(itbl_comun_institucion.ins_id, ins_id)
 ```
