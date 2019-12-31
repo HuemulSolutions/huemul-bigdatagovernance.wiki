@@ -1,3 +1,101 @@
+# Release 2.2
+Este nuevo release contiene lo siguiente:
+
+- [issue #79](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/79): Eliminar Backup de tablas maestras y de referencia: Agrega método control_getBackupToDelete(numBackupToMaintain: Int): Boolean. Recibe el parámetro "numBackupToMaintain" que indica la cantidad de backup que se mantendrán en HDFS (los "N" más nuevos). El resto los elimina.
+- [issue #66](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/66): Integración con ORC: Se agrega soporte para almacenar tablas en formato ORC. El siguiente ejemplo permite almacenar una tabla en formato ORC:
+```scala
+class tbl_demo_ORC(huemulBigDataGov: huemul_BigDataGovernance, Control: huemul_Control) extends huemul_Table(huemulBigDataGov, Control) with Serializable {
+  /**********   C O N F I G U R A C I O N   D E   L A   T A B L A   ****************************************/
+  //Tipo de tabla, Master y Reference son catalogos sin particiones de periodo
+  this.setTableType(huemulType_Tables.Master)
+  //Tipo de archivo que sera almacenado en HDFS
+  this.setStorageType(huemulType_StorageType.ORC)
+  ...
+```
+- [issue #65](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/65): Integración con HBase: Se agrega soporte para almacenar tablas de referencia y maestras en HBase. Para guardar una tabla en HBase, se debe considerar lo siguiente:
+
+   * Solo se permite tablas de tipo "reference" y "master"
+   * Se debe especificar tipo de almacenamiento "HBase"
+
+El siguiente ejemplo muestra la configuración para tabla de tipo HBase:
+
+```scala
+class tbl_demo_HBASE(huemulBigDataGov: huemul_BigDataGovernance, Control: huemul_Control) extends huemul_Table(huemulBigDataGov, Control) with Serializable {
+  /**********   C O N F I G U R A C I O N   D E   L A   T A B L A   ****************************************/
+  //Tipo de tabla, Master y Reference son catalogos sin particiones de periodo
+  this.setTableType(huemulType_Tables.Master)
+  //Tipo de archivo que sera almacenado en HDFS
+  this.setStorageType(huemulType_StorageType.HBASE)
+  ...
+
+  //en definición de columna, se agrega método setHBaseCatalogMapping(nomFamilia, nomCampoHBase)
+  val tu_columna = new huemul_Columns (StringType, true, "descripción de la columna", false).setHBaseCatalogMapping("nombre_familia","nombre_campo_en_hbase")
+```
+
+Debido a la naturaleza de HBase, se debe tener presente lo siguiente:
+   * HBase admite únicamente un campo como PK, en caso que la tabla definida tenga dos o más campos de PK, huemul creará uno nuevo concatenando los campos definidos por el usuario (esto solo en caso de que la tabla de usuario tenga una PK compuesta).
+   * HBase es eficiente para acceder a registros en particular, por tanto se sugiere que las tablas almacenadas como HBase sean pequeñas. En caso de crear tablas de mayor tamaño, o que el usuario realice muchas operaciones de agrupación, se recomienda otro tipo de almacenamiento (por ejemplo PARQUET u ORC).
+
+En GlobalSettgins, se deben agregar las siguientes configuraciones:
+   * HIVE_Setting: indicar JDBC para conectar directamente con HIVE, esto se utiliza para la creación de la tabla externa de HIVE hacia HBase (Spark no tiene soporte para crear una tabla externa de HBase en HIVE).
+   * setHBase_available(): Habilita la conexión con HBase. Se debe invocar este método en GlobalSettings.
+Ejemplo:
+```scala
+Global.setHBase_available()
+Global.HIVE_Setting.append(new huemul_KeyValuePath("production",getKeyFromFile(s"${localPath}prod-demo-setting-hive-connection.set")))
+```
+
+Finalmente, para poder utilizar el almacenamiento de HBase desde Spark, se deben incluir las librerías necesarias para tales efectos, algunas recomendaciones son las siguientes:
+
+   * **Incluir hbase-site.xml en la ejecución**: Incluir el siguiente parámetro
+```ssh
+spark-submit --master yarn --files /etc/hbase/conf/hbase-site.xml
+```
+   * **Incluir librerías JARS en la ejecución**: Es caso que estos ficheros no estén en el classPath de ejecución de spark, se deben incluir en --JARS
+
+A continuación se dan como ejemplo las rutas para la ejecución sobre un ambiente HortonWorks.
+```ssh
+* /usr/hdp/current/hbase-client/lib/hbase-server.jar
+* /usr/hdp/current/hbase-client/lib/hbase-spark.jar
+* /usr/hdp/current/hbase-client/lib/hbase-common.jar
+* /usr/hdp/current/hbase-client/lib/hbase-client.jar
+* /usr/hdp/current/hbase-client/lib/hbase-protocol.jar
+* /usr/hdp/current/hbase-client/lib/hbase-annotations.jar
+* /usr/hdp/current/hbase-client/lib/hbase-hadoop-compat.jar
+* /usr/hdp/current/hbase-client/lib/hbase-hadoop2-compat.jar
+* /usr/hdp/current/hive-client/lib/hive-hbase-handler.jar
+* /usr/hdp/current/hbase-client/lib/metrics-core-2.2.0.jar
+```
+
+
+## Actualización desde versión 2.1 
+para actualizar a esta nueva versión, se deben realizar las siguientes acciones:
+
+**1. Actualizar modelo de control de procesos:** para ello ejecutar el siguiente script [huemul_bdg_upgrade_2.1_to_2.2.sql](https://github.com/HuemulSolutions/huemul-bigdatagovernance/blob/master/src/main/resources/Instalacion/upgrade%20from%202.1%20to%202.2/huemul_bdg_upgrade_2.1_to_2.2.sql)
+
+**2. Agregar configuración en globalSettings:** Incluir la siguiente configuración opcional en el proyecto.
+```scala
+   //Agrega configuración para establecer conexión con HIVE usando JDBC, esto se utiliza para crear tablas externas de HIVE hacia HBase.
+   Global.HIVE_Setting.append(new huemul_KeyValuePath("production",getKeyFromFile(s"${localPath}prod-demo-setting-hive-connection.set")))
+   Global.HIVE_Setting.append(new huemul_KeyValuePath("experimental",getKeyFromFile(s"${localPath}prod-demo-setting-hive-connection.set")))
+   Global.setHBase_available() //Habilita la conexión con HBase
+```
+
+## Nueva Instalación
+Para una instalación nueva, se deben realizar las siguientes acciones:
+
+**1. Instalar modelo de control de procesos:** para ello ejecutar el siguiente script [huemul_bdg_2.2 SQL](https://github.com/HuemulSolutions/huemul-bigdatagovernance/blob/master/src/main/resources/Instalacion/huemul_bdg_2.2_minor.sql)
+
+**2. Incluir huemul_sql_decode.jar en la ejecución de spark-submit:** Se requiere este JAR adicional para la generación del linaje a nivel de campos y track de querys. Descargar desde [mvn repository](https://mvnrepository.com/artifact/com.huemulsolutions.bigdata/huemul-sql-decode/1.0)
+
+
+A continuación se detallas los cambios de este release en cada clase. 
+## **Cambios en Clases / Funciones**
+Las siguientes clases y funciones tienen mejoras/cambios:
+
+**Clase huemul_Columns:** 
+* [issue #65](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/65) El nuevo método **setHBaseCatalogMapping(df: String, col: String = null): huemul_Columns**, permite configurar la familia y nombre de campo en la tabla de HBase
+
 # Release 2.1
 Este nuevo release contiene lo siguiente:
 
