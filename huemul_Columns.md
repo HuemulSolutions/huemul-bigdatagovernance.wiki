@@ -67,6 +67,14 @@ Este método reemplazará al método setNullable(value: Boolean), el cual será 
 ...
 ```
 
+* **setHBaseCatalogMapping(df: String, col: String = null): huemul_Columns**, Desde versión 2.2. Permite configurar la familia y nombre de campo en la tabla de HBase.
+```scala
+  val poblacion= new huemul_Columns (IntegerType, true,"cantidad de personas en un pais").setHBaseCatalogMapping("familia_cliente","hbase_poblacion")
+...
+```
+
+
+
 **LOS SIGUIENTES MÉTODOS SERÁN DEPRECADOS EN LA VERSIÓN 3.0**
 * **setIsPK(value: Boolean)**.
 * **setIsUnique(value: Boolean)**.
