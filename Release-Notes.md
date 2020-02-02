@@ -1,3 +1,12 @@
+# Release 2.3.1
+Este release contiene lo siguiente:
+
+Bug:
+- [issue #89](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/89): executeOnlyInsert sin Autorización para ejecutar métodos sobrecargados: Se resuelve bug
+
+Mejoras:
+- Generador de código de tablas se genera en forma similar a template. 
+
 # Release 2.3
 Este nuevo release contiene lo siguiente:
 
