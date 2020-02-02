@@ -17,6 +17,13 @@ Para usar esta nueva funcionalidad, se deben agregar las siguientes líneas al c
 ``` 
 
 Cuando se activa esta opción, también se mantiene activa la creación de metadata usando Spark.
+
+## Nueva Instalación
+Para una instalación nueva, se deben realizar las siguientes acciones:
+
+**1. Instalar modelo de control de procesos:** para ello ejecutar el siguiente script [huemul_bdg_2.3 SQL](https://github.com/HuemulSolutions/huemul-bigdatagovernance/blob/master/src/main/resources/Instalacion/huemul_bdg_2.3_minor.sql)
+
+**2. Incluir huemul_sql_decode.jar en la ejecución de spark-submit:** Se requiere este JAR adicional para la generación del linaje a nivel de campos y track de querys. Descargar desde [mvn repository](https://mvnrepository.com/artifact/com.huemulsolutions.bigdata/huemul-sql-decode/1.0)
 # Release 2.2
 Este nuevo release contiene lo siguiente:
 
@@ -62,6 +69,8 @@ Ejemplo:
 ```scala
 Global.setHBase_available()
 Global.HIVE_Setting.append(new huemul_KeyValuePath("production",getKeyFromFile(s"${localPath}prod-demo-setting-hive-connection.set")))
+//Para indicar el uso adicional de HIVE mediante JDBC para crear la metadata (**actualizacion usando version 2.3**).
+   Global.externalBBDD_conf.Using_HIVE.setActive(true).setActiveForHBASE(true).setConnectionStrings(HIVE_Setting)
 ```
 
 Finalmente, para poder utilizar el almacenamiento de HBase desde Spark, se deben incluir las librerías necesarias para tales efectos, algunas recomendaciones son las siguientes:
