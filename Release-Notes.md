@@ -1,3 +1,66 @@
+# Release 2.4
+Este nuevo release contiene lo siguiente:
+
+* [issue #91](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/91): Upgrade versión JDBC HIVE: Por recomendación de alertas gitHub se hace upgrade de dependencia de hive a 2.3.4. Sin impacto para desarrolladores.
+* [issue #92](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/92): Lectura de PDF: Se incluye opción de leer archivos PDF en la capa RAW y generar un DataFrame aplicando transformaciones al texto. 
+* [issue #93](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/93): Reparar enlaces del README.md: Se reparan enlaces que no estaban funcionando en documentación. 
+* [issue #96](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/96): Incorporar DELTA Databricks como nuevo formato: Se agrega soporte para incorporar DELTA a los formatos de almacenamiento permitidos por Huemul. Esto agrega 100% de compatibilidad con el ecosistema de Databricks.
+* [issue #102](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/102): Mejora performance OldValueTrace: Implementa mejora en performance y uso de memoria para las tablas maestras y de referencia que tengan alguna columna con la opción "setMDM_EnableOldValue_FullTrace" encendida. No tiene impactos para los desarrolladores.
+
+
+### Detalle [issue #92](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/92): Lectura de PDF 
+Un ejemplo completo y funcional se puede encontrar en template desde la versión 2.4, ver https://github.com/HuemulSolutions/BigDataGovernance_2.4_TemplateBase
+
+Para ejecutar la lectura desde PDF, se deben agregar en la llamada de spark-submit los siguientes jars:
+
+- tika-parsers-1.23.jar
+- tika-xmp-1.23.jar
+- pdfbox-2.0.18.jar
+- fontbox-2.0.18.jar
+- jempbox-1.8.16.jar
+- poi-4.1.1.jar
+
+### Detalle [issue #96](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/96): Incorporar DELTA Databricks como nuevo formato.
+Para usar este tipo de almacenamiento, se debe indicar el tipo de almacenamiento en la tabla de la siguiente forma:
+
+```scala
+this.setStorageType(huemulType_StorageType.PARQUET)
+```
+
+Adicionalmente, si el entorno de ejecución es Databricks, se debe incluir la siguiente configuración en globalSettings:
+
+```scala
+Global.setBigDataProvider( huemulType_bigDataProvider.databricks)
+```
+
+Para la configuración del modelo de control, en el caso de usar Databricks sobre Azure, se recomienda usar Azure Vault en conjunto con las opciones Secrets de Databricks, para ello se sugiere usar el siguiente tutorial https://docs.microsoft.com/en-us/azure/azure-databricks/store-secrets-azure-key-vault
+
+Finalmente, las modificaciones concretas a realizar en globalSettings para la utilización de claves administradas por Azure y Databricks son las siguientes:
+
+1. Agregar dependencias de dbUtils a POM de proyecto globalSettings:
+```scala
+<!-- https://mvnrepository.com/artifact/com.databricks/dbutils-api -->
+	<dependency>
+	    <groupId>com.databricks</groupId>
+	    <artifactId>dbutils-api_2.11</artifactId>
+	    <version>0.0.4</version>
+	</dependency>
+```
+
+2. Leer JDBC connectionString para modelo de control desde la secrets
+```scala
+val dbutils = com.databricks.dbutils_v1.DBUtilsHolder.dbutils
+   val lControlConnectionString = dbutils.secrets.get(scope = "[secret-scope]", key = "[production-demo-setting-control-connection]")
+   Global.CONTROL_Setting.append(new huemul_KeyValuePath("production",lControlConnectionString)) 
+```
+
+## Nueva Instalación
+Para una instalación nueva, se deben realizar las siguientes acciones:
+
+**1. Instalar modelo de control de procesos:** para ello ejecutar el siguiente script [huemul_bdg_2.4 SQL](https://github.com/HuemulSolutions/huemul-bigdatagovernance/blob/master/src/main/resources/Instalacion/huemul_bdg_2.4_minor.sql)
+
+**2. Incluir huemul_sql_decode.jar en la ejecución de spark-submit:** Se requiere este JAR adicional para la generación del linaje a nivel de campos y track de querys. Descargar desde [mvn repository](https://mvnrepository.com/artifact/com.huemulsolutions.bigdata/huemul-sql-decode/1.0)
+
 # Release 2.3.1
 Este release contiene lo siguiente:
 
