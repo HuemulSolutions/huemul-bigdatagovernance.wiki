@@ -5,6 +5,21 @@ Este nuevo release contiene lo siguiente:
 * [issue #107](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/107): Compatibilidad con AVRO al guardar los datos con Huemul: Desde esta versión es posible utilizar AVRO como tipo de almacenamiento en Huemul. Al igual que PARQUET, puede ser utilizado para guardar tablas de tipo master como de tipo transaction.
 * [issue #109](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/109): Integración con Hive Warehouse Connector: Permite utilizar el HWC para crear la metadata de HIVE en ecosistemas Hortonworks versiones 3.0.0 y 3.1.14.
 
+### Detalle [issue #109](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/109): Integración con Hive Warehouse Connector:
+Para utilizar el HortonWorks Hive Connector, se debe realizar lo siguiente:
+
+1. Habilitar en globalSettings la opción de conexión usando HWC
+
+```scala
+   Global.externalBBDD_conf.Using_HWC.setActive(true)
+```
+
+2. Incluir driver y configuración de conexión en ejecución de spark-submit, el siguiente ejemplo grafica la forma de invocación
+
+```scala
+spark-submit ... --jars /usr/hdp/current/hive_warehouse_connector/hive-warehouse-connector-assembly-1.0.0.3.0.1.0-XX.jar  ... --conf "spark.sql.hive.hiveserver2.jdbc.url=jdbc:hive2://ambiente.hortonworks.com:2181/;serviceDiscoveryMode=zooKeeper;zooKeeperNamespace=hiveserver2;user=xxx;password=yyy"
+```
+donde XX es la versión específica del ambiente.
 
 ### Detalle [issue #106](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/106): Leer archivos AVRO, PARQUET Y ORC e integrarlos a clase huemul_dataLake
 Para utilizar estos formatos como input de datos, se debe configura lo siguiente el tipo de archivo, y luego utilizar el objeto "DataRawDF" para acceder a los datos leidos:
@@ -37,7 +52,7 @@ this.DF_from_RAW(this.DataRawDF, Alias)
 
 El objeto DataRawDF contiene el DF abierto desde el archivo especificado.
 
-### Detalle[issue #107](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/107): Compatibilidad con AVRO al guardar los datos con Huemul
+### Detalle [issue #107](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/107): Compatibilidad con AVRO al guardar los datos con Huemul
 Se deben tener las siguientes consideraciones al trabajar con AVRO:
 
 * **Usando Databricks**
