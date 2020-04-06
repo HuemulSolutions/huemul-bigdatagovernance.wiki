@@ -1,3 +1,66 @@
+# Release 2.5
+Este nuevo release contiene lo siguiente:
+
+* [issue #106](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/106): Leer archivos AVRO, PARQUET Y ORC e integrarlos a clase huemul_dataLake: Desde esta versión es posible utilizar archivos PARQUET, AVRO Y ORC como definición de RAW, de esta forma es posible incluir la trazabilidad de estos archivos cuando el DataLake ha sido formado a partir de estos formatos y no directamente desde los ficheros origen.
+* [issue #107](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/107): Compatibilidad con AVRO al guardar los datos con Huemul: Desde esta versión es posible utilizar AVRO como tipo de almacenamiento en Huemul. Al igual que PARQUET, puede ser utilizado para guardar tablas de tipo master como de tipo transaction.
+* [issue #109](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/109): Integración con Hive Warehouse Connector: Permite utilizar el HWC para crear la metadata de HIVE en ecosistemas Hortonworks versiones 3.0.0 y 3.1.14.
+
+
+### Detalle [issue #106](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/106): Leer archivos AVRO, PARQUET Y ORC e integrarlos a clase huemul_dataLake
+Para utilizar estos formatos como input de datos, se debe configura lo siguiente el tipo de archivo, y luego utilizar el objeto "DataRawDF" para acceder a los datos leidos:
+
+* para AVRO:
+```scala
+FormatSetting.FileType = huemulType_FileType.AVRO_FILE
+``` 
+
+* para PARQUET:
+```scala
+FormatSetting.FileType = huemulType_FileType.PARQUET_FILE
+``` 
+
+* para ORC:
+```scala
+FormatSetting.FileType = huemulType_FileType.ORC_FILE
+``` 
+
+* para DELTA LAKE de Databricks:
+```scala
+FormatSetting.FileType = huemulType_FileType.DELTA_FILE
+``` 
+
+Finalmente, se debe agregar la siguiente línea posterior a abrir el archivo RAW:
+
+```scala
+this.DF_from_RAW(this.DataRawDF, Alias)
+```
+
+El objeto DataRawDF contiene el DF abierto desde el archivo especificado.
+
+### Detalle[issue #107](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/107): Compatibilidad con AVRO al guardar los datos con Huemul
+Se deben tener las siguientes consideraciones al trabajar con AVRO:
+
+* **Usando Databricks**
+El driver usado por Databricks permite compatibilidad casi completa con los tipos de datos con AVRO.
+
+En la definición de las tablas, evitar el uso de smallint (ShortType). En caso de existir este tipo de datos en la definición de un campo, huemul automáticamente lo convertirá a Int, de esta forma se evitan conflictos al utilizar la tabla con HIVE.
+
+* **Usando otros ecosistemas**
+Al utilizar ambientes con spark anterior a 2.4 se debe utilizar el siguiente driver 
+```scala
+<!-- https://mvnrepository.com/artifact/com.databricks/spark-avro -->
+<dependency>
+    <groupId>com.databricks</groupId>
+    <artifactId>spark-avro_2.11</artifactId>
+    <version>4.0.0</version>
+</dependency>
+```
+
+Como señala la documentación, los tipos de datos date y timestamp no son soportados, y se almacenan internamente como Long. Por este motivo, y para evitar conflictos con procesamiento de usuario, se ha determinado convertir los tipos de dato "date" y "timestamp" a "varchar", de esta forma se mantiene el formato. Para el caso del tipo de dato Decimal, se almacena en AVRO como decimal, pero en la tabla externa creada en HIVE se utiliza string, por tanto se debe tener la precaución de realizar la conversión explícita al hacer operaciones matemáticas, debido a que HIVE puede entregar datos aproximados.
+
+En conclusión, si los datos a almacenar considera decimal, date y timestamp, se recomienda usar otro tipo de almacenamiento al usar ecosistemas distintos a Databricks.
+
+
 # Release 2.4
 Este nuevo release contiene lo siguiente:
 
