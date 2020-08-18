@@ -110,6 +110,59 @@ class tbl_cliente (HuemulLib: huemul_BigDataGovernance, Control: huemul_Control)
 }
 ```
 
+### Detalle [issue #100](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/100): setDQ con Warning, Warning.Exclude
+En esta nueva versión se permite a las reglas configurara el nivel de notificación (Error, Warning y Warning-Exclude)
+
+Los nuevos métodos de notificación en la clase huemul_Columns son:
+
+* **setIsUnique_Notification(notification: huemulType_DQNotification):** permite asignar el nivel de notificación para la regla de validación de valor único de la columna.
+* **setDQ_Nullable_Notification(notification: huemulType_DQNotification):** permite asignar el nivel de notificación para la regla de validación de valor nulo para la columna.
+* **setDQ_MinLen_Notification(notification: huemulType_DQNotification):** permite asignar el nivel de notificación para la regla de validación de largo minino para la columna.
+* **setDQ_MaxLen_Notification(notification: huemulType_DQNotification):** permite asignar el nivel de notificación para la regla de validación de largo máximo para la columna.
+* **setDQ_MinDecimalValue_Notification(notification: huemulType_DQNotification):** permite asignar el nivel de notificación para la regla de validación de valor decimal mínimo para la columna.
+* **setDQ_MaxnDecimalValue_Notification(notification: huemulType_DQNotification):** permite asignar el nivel de notificación para la regla de validación de valor decimal máximo para la columna.
+* **setDQ_MinDateTimeValue_Notification(notification: huemulType_DQNotification):** permite asignar el nivel de notificación para la regla de validación de valor DateTime mínimo para la columna.
+* **setDQ_MaxDateTimeValue_Notification(notification: huemulType_DQNotification):** permite asignar el nivel de notificación para la regla de validación de valor DateTime máximo para la columna.
+* **setDQ_RegExpression_Notification(notification: huemulType_DQNotification):** permite asignar el nivel de notificación para la regla de validación de expresión regular para la columna.
+* **setDQ_Notification(value: huemulType_DQNotification):** permite asignar el nivel notificación general para todas las reglas, el orden de asignación de la notificación es la siguiente, si la regla de calidad no tiene configurada ninguna notificación específica, por ejemplo, no está especificado para el largo mínimo el setDQ_MinLen_Notification(), se tomara como regla de notificación general.
+Los nuevos métodos de notificación en la clase huemul_Tables son:
+
+* **setPkNotification(value: huemulType_DQNotification):** permite asignar el nivel de notificacion para la regla de validacion clave primara (pk ) para las columnas columna declaradads como PK.
+El siguiente ejemplo en scala muestra la forma de usar al definir una tabla
+
+```scala
+class tbl_cliente (HuemulLib: huemul_BigDataGovernance, Control: huemul_Control) extends huemul_Table(HuemulLib,Control) with Serializable {
+ ...
+
+  //Ejemplo de uso de notificación a nivel de regla de calidad de clave unica de las columnas definidas
+  this.setPK_externalCode("COD_ERROR_PK")
+  this.setPkNotification(huemulType_DQNotification.WARNING_EXCLUDE)
+
+  val nombre: huemul_Columns = new huemul_Columns (StringType, true, "Nombre corto del país")
+    	.setDQ_RegExpression("^\\\"A.*$")
+    	.setDQ_RegExpression_Notification(huemulType_DQNotification.WARNING_EXCLUDE)
+...
+
+  //Ejemplo de uso de notificación a nivel de regla de calidad especifica
+  val iso2: huemul_Columns = new huemul_Columns (StringType, true, "Código iso 2 letras")
+    	.setDQ_MinLen(2,"ERROR_LEN_MIN")
+    	.setDQ_MinLen_Notification(huemulType_DQNotification.WARNING_EXCLUDE)
+    	.setDQ_MaxLen(3,"ERROR_LEN_MAX")
+    	.setDQ_MaxLen_Notification(huemulType_DQNotification.WARNING_EXCLUDE)
+    	.setIsUnique("ERROR_UNIQUE_2")
+    	.setIsUnique_Notification(huemulType_DQNotification.WARNING_EXCLUDE)
+
+  //Ejemplo de uso de notificación a nivel de regla de calidad general, donde para la regla calidad MinLen se aplica la notificación específica, para el resto la general
+  val iso3: huemul_Columns = new huemul_Columns (StringType, true, "Código ISO 3 letras")
+    	.setDQ_MinLen(3,"ERROR_LEN_MIN")
+    	.setDQ_MinLen_Notification(huemulType_DQNotification.ERROR)
+    	.setDQ_MaxLen(3,"ERROR_LEN_MAX")
+    	.setIsUnique("ERROR_UNIQUE_3")
+    	.setDQ_Notification(huemulType_DQNotification.WARNING)
+...
+}
+```
+
 ## Nueva Instalación
 Para una instalación nueva, se deben realizar las siguientes acciones:
 
