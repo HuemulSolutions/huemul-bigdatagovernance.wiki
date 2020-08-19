@@ -45,7 +45,7 @@ val dataLakeConfig: huemul_DataLakeSetting = new huemul_DataLakeSetting(huemulLi
 ## Actualización desde versión 2.6
 Para actualizar a esta nueva versión, se deben realizar las siguientes acciones:
 
-**1. Actualizar modelo de control de procesos:** para ello ejecutar el siguiente script [huemul_bdg_upgrade_2.6_to_2.6.1.sql](https://github.com/HuemulSolutions/huemul-bigdatagovernance/blob/master/src/main/resources/Instalacion/upgrade%20from%202.61%20to%202.6.1/huemul_bdg_upgrade_2.6_to_2.6.1.sql)
+**1. Actualizar modelo de control de procesos:** para ello ejecutar el siguiente script [huemul_bdg_upgrade_2.6_to_2.6.1.sql](https://github.com/HuemulSolutions/huemul-bigdatagovernance/blob/master/src/main/resources/Instalacion/upgrade%20from%202.6%20to%202.6.1/huemul_bdg_upgrade_2.6_to_2.6.1.sql)
 
 ## Nueva Instalación
 Para una instalación nueva, se deben realizar las siguientes acciones:
