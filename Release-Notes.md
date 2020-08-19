@@ -1,3 +1,60 @@
+# Release 2.6.1
+Este nuevo release contiene lo siguiente:
+
+* [issue #119](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/119): Simplifica métodos DataLake: La definición de lectura desde la capa RAW (archivos TXT, CSV, ETC) se realiza de forma más simple. El siguiente ejemplo permite definir la lectura de un archivo txt de 6 columnas:
+
+```scala
+val dataLakeConfig: huemul_DataLakeSetting = new huemul_DataLakeSetting(huemulLib)
+     .setStartDate(2010,1,1,0,0,0)
+     .setEndDate(2050,12,12,0,0,0)
+     //Path & names
+     .setGlobalPath(huemulLib.GlobalSettings.RAW_BigFiles_Path)
+     .setLocalPath("local_path/")
+     .setFileName("fileName_{{YYYY}}{{MM}}{{DD}}.txt")
+     .setFileType(huemulType_FileType.TEXT_FILE)
+     .setContactName("user name")
+     //Data
+     .setColumnDelimiterType(huemulType_Separator.CHARACTER)
+     .setColumnDelimiter("\\|")
+     .addColumn("periodo", "periodo", StringType,"periodo de los datos")
+     .addColumn("empresa", "empresa", StringType,"Nombre de la empresa")
+     .addColumn("app", "app", StringType,"Canal utilizado")
+     .addColumn("producto", "producto", StringType,"nombre producto")
+     .addColumn("cantidad", "cantidad", IntegerType,"Cantidad")
+     .addColumn("precio", "precio", IntegerType,"Precio")
+     //Header
+     .setLogNumRowsColumnName(null)
+       .setHeaderColumnDelimiterType(huemulType_Separator.CHARACTER)
+       .setHeaderColumnDelimiter("\\|")
+       .setHeaderColumnsString("VACIO")
+```
+
+* [issue #111](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/111): JDBC Url does not support % character in the password: En las versiones anteriores, el usuario y password de conexión con el modelo de control se enviaba usando el connectionString. A partir de la versión 2.6.1 se permite enviar de forma separada el usuario y password, de esta forma se pueden utilizar caracteres especiales. Al definir la cadena de conexión utilizando la clase huemul_KeyValuePath se puede enviar el userName y password a la conexión al modelo de control. 
+
+```scala
+   Global.CONTROL_Setting.append(new huemul_KeyValuePath("production",controlConnString)
+     .setUserName(controlUserName)
+     .setPassword(controlPassword)
+   )
+``` 
+
+* [issue #99](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/99): Capturar los parámetros de spark en la ejecución de procesos: Desde la versión 2.6.1 el modelo de control almacena los parámetros de ejecución de spark en la tabla "control_processexecenv", asociando la ejecución del proceso con la tabla "control_processExec". A nivel de desarrollo no tiene cambios, sin embargo para que este cambio sea aplicado se debe ejecutar el script de actualización del modelo de control entregado al final de este release, el cual crea esta nueva tabla y actualiza la versión de compatibilidad del modelo de control a 2.6.1
+
+* [issue #54](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/54): Capturar los parámetros de spark en la ejecución de procesos: Se actualizan algunas dependencias a versiones más recientes.
+ 
+## Actualización desde versión 2.6
+Para actualizar a esta nueva versión, se deben realizar las siguientes acciones:
+
+**1. Actualizar modelo de control de procesos:** para ello ejecutar el siguiente script [huemul_bdg_upgrade_2.6_to_2.6.1.sql](https://github.com/HuemulSolutions/huemul-bigdatagovernance/blob/master/src/main/resources/Instalacion/upgrade%20from%202.61%20to%202.6.1/huemul_bdg_upgrade_2.6_to_2.6.1.sql)
+
+## Nueva Instalación
+Para una instalación nueva, se deben realizar las siguientes acciones:
+
+**1. Instalar modelo de control de procesos:** para ello ejecutar el siguiente script [huemul_bdg_2.6.1 SQL](https://github.com/HuemulSolutions/huemul-bigdatagovernance/blob/master/src/main/resources/Instalacion/huemul_bdg_2.6.1_minor.sql)
+
+**2. Incluir huemul_sql_decode.jar en la ejecución de spark-submit:** Se requiere este JAR adicional para la generación del linaje a nivel de campos y track de querys. Descargar desde [mvn repository](https://mvnrepository.com/artifact/com.huemulsolutions.bigdata/huemul-sql-decode/1.0)
+
+
 # Release 2.6
 Este nuevo release contiene lo siguiente:
 
