@@ -1,3 +1,22 @@
+# Release 2.6.3
+Este nuevo release contiene lo siguiente:
+
+Implementa las siguientes mejoras:
+
+* [issue #135](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/135): Máximo tiempo de espera en sigleton. Se crea método setMaxMinutesWaitInSingleton en globalSettings, el valor por default es 720 minutos
+* [issue #136](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/136): Agregar máxima cantidad de reintentos para validar si app está viva. Se crea método setMaxAttemptApplicationInUse en globalSettings, con valor por default 5
+
+
+# Release 2.6.2
+Este nuevo release contiene lo siguiente:
+
+Implementa las siguientes mejoras:
+
+* [issue #130](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/130): permite redirección de URL para monitoreo de singleton: al implementar algunas estrategias de seguridad, la api de monitoreo de la sesión es redireccionada. Esta mejora permite obtener la URL redireccionada
+* [issue #131](https://github.com/HuemulSolutions/huemul-bigdatagovernance/issues/131): agrega nuevo comportamiento para marcar registros eliminados en tablas master y reference: se agrega un nuevo método, para indicar si las filas que no existen en el origen, deben ser marcadas como eliminadas en el destino, o el status anterior se debe mantener
+#129 Bump junit from 4.11 to 4.13.1 --> recomendación de gitHub
+
+
 # Release 2.6.1
 Este nuevo release contiene lo siguiente:
 
