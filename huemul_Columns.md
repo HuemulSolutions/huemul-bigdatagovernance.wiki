@@ -58,6 +58,7 @@ Este método reemplazará al método setIsUnique(value: Boolean), el cual será 
 ...
 ```
 
+setNullable no es considerado si la columna es PK.
 Este método reemplazará al método setNullable(value: Boolean), el cual será deprecado en la versión 3.0
 
 * **setDefaultValue(value: String)**: Establece el valor por default de la columna, siempre y cuando la columna no sea especificada en el mapeo. Para datos de tipo StringType se debe especifiar "'de esta forma'" (con comilla simple dentro de la comilla doble). Al momento de ejecutar la carga de la tabla, se usa el valor por default en caso que la columna sea opcional, y no se especifique el mapeo. ESTE MÉTODO NO REEMPLAZA LOS VALORES NULL QUE PUEDA CONTENER UN CAMPO, PARA ELLO DEBE USAR LÓGICA DE NEGOCIO EN EL SQL DEL DATAFRAM
