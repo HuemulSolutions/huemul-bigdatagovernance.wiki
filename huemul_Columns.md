@@ -38,7 +38,7 @@ class huemul_Columns(param_DataType: DataType
 ## Métodos para la configuración de la columna.
 Estos métodos permiten configurar las columnas, en forma similar a como se haría en una tabla tradicional. Adicionalmente estos parámetros son almacenados en el modelo de Gobierno de Datos en PostgreSQL.
 
-* **setIsOK(externalCode: String = null): huemul_Columns**: Identifica la columna como parte de la clave primaria. Si hay varias columnas que componen la Primary Key, se debe agregar este método a dichas columnas. Al momento de ejecutar la carga de la tabla, se realiza la validación de PK
+* **setIsPK(externalCode: String = null): huemul_Columns**: Identifica la columna como parte de la clave primaria. Si hay varias columnas que componen la Primary Key, se debe agregar este método a dichas columnas. Al momento de ejecutar la carga de la tabla, se realiza la validación de PK
 ```scala
   val codigo = new huemul_Columns (IntegerType, true,"codigo del pais").setIsPK("COD_ERROR")
 ...
